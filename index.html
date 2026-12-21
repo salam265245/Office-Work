@@ -184,20 +184,111 @@ form.onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(form)
 
 let ocrRows=[];
 function loadScript(src){return new Promise((res,rej)=>{let sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+
+async function pdfTextRows(file){
+ if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ let pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,allRows=[];
+ for(let i=1;i<=pdf.numPages;i++){let pg=await pdf.getPage(i),tc=await pg.getTextContent(),vp=pg.getViewport({scale:1});
+  let items=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>({t:it.str.trim(),x:it.transform[4],y:it.transform[5],w:it.width||0}));
+  let rows=[];
+  items.sort((a,b)=>b.y-a.y).forEach(it=>{let r=rows.find(r=>Math.abs(r.y-it.y)<=4);if(!r){r={y:it.y,items:[],pageH:vp.height};rows.push(r)}r.items.push(it)});
+  rows.forEach(r=>r.items.sort((a,b)=>a.x-b.x));
+  allRows=allRows.concat(rows);
+ }
+ return allRows;
+}
+function pdfCols(rows,defs){
+ let head=[];rows.forEach(r=>{if(r.y>r.pageH*0.72)head=head.concat(r.items)});
+ let cols=[];
+ defs.forEach(([key,re,occ])=>{let m=head.filter(it=>re.test(it.t));let it=m[occ||0];if(it)cols.push({key:key,c:it.x+it.w/2})});
+ cols.sort((a,b)=>a.c-b.c);
+ return cols;
+}
+function pdfCells(row,cols){
+ let out={};
+ row.items.forEach(it=>{let c=it.x+it.w/2,best=null,bd=1e9;
+  cols.forEach((col,i)=>{let left=i==0?-1e9:(cols[i-1].c+col.c)/2,right=i==cols.length-1?1e9:(col.c+cols[i+1].c)/2;
+   if(c>=left&&c<right){best=col.key}});
+  if(best)out[best]=(out[best]?out[best]+' ':'')+it.t;
+ });
+ return out;
+}
+function pdfDate(v,dayOnly){
+ if(!v)return'';
+ let mon={jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
+ let m=v.match(/(\d{1,2})[- ]([A-Za-z]{3})[a-z]*[- ](\d{2,4})/);
+ if(m)return (m[3].length==2?'20'+m[3]:m[3])+'-'+(mon[m[2].toLowerCase()]||'01')+'-'+m[1].padStart(2,'0');
+ m=v.match(/(\d{1,2})[- ]([A-Za-z]{3})/);
+ if(m)return new Date().getFullYear()+'-'+(mon[m[2].toLowerCase()]||'01')+'-'+m[1].padStart(2,'0');
+ m=v.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+ if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+ m=v.match(/^\d{1,2}$/);
+ if(m&&dayOnly){let n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+v.padStart(2,'0')}
+ return'';
+}
+function pdfYN(v){
+ v=(v||'').trim();let cause='';let m=v.match(/\(([^)]+)\)/);if(m)cause=m[1].trim();
+ let yn=/^(yes|ok)\b/i.test(v)?'Yes':(/^no\b/i.test(v)?'No':'');
+ return {yn:yn,cause:cause,rest:v.replace(/\([^)]*\)/g,'').replace(/^(yes|no|ok)\b/i,'').trim()};
+}
+function parsePdfFs(rows){
+ let cols=pdfCols(rows,[['sl',/^SL$/],['name',/Proposal/],['type',/Fresh/],['applied',/Applied/],['ro',/^RO$/],['submission',/Submission/],['mis',/^MIS$/],['crmQuery',/^CRM$/,0],['crmVisit',/Visit/],['offered',/Offered/],['approveAmt',/Approved/],['approveDate',/^Approve$/],['print',/^Print$/],['signature',/Signature/],['upload',/Upload/],['rocSubmit',/^ROC$/,0],['rocQuery',/^ROC$/,1],['complied',/Complied/],['disb',/^Disburse/],['disbDate',/Disburseme/]]);
+ if(cols.length<10)return[];
+ let out=[];
+ rows.forEach(r=>{let c=pdfCells(r,cols);
+  if(!c.name||!/^(Fresh|Repeat)$/i.test((c.type||'').trim()))return;
+  let slExtra=(c.sl||'').replace(/^\d+\s*/,'').replace(/^(Spil|Over)\s*/i,'').trim();
+  if(slExtra)c.name=slExtra+' '+c.name;
+  let ro=(c.ro||'').trim();if(/^A\.?\s*Salam$/i.test(ro))ro='Abdus Salam';
+  if(!['Abdus Salam','Robiul','Bhabotos','Kawsar'].includes(ro))ro=['Abdus Salam','Robiul','Bhabotos','Kawsar'].find(x=>ro.toLowerCase().includes(x.split(' ')[0].toLowerCase()))||'Abdus Salam';
+  let q=pdfYN(c.crmQuery),rq=pdfYN(c.rocQuery),pr=pdfYN(c.print),sg=pdfYN(c.signature),up=pdfYN(c.upload),rs=pdfYN(c.rocSubmit),cm=pdfYN(c.complied),db=pdfYN(c.disb);
+  let num=v=>{let m=String(v||'').match(/[\d.]+/);return m?m[0].replace(/\.00$/,''):''};
+  out.push({name:c.name.trim(),type:/Repeat/i.test(c.type)?'Repeat':'Fresh',applied:num(c.applied),ro:ro,
+   submission:pdfDate(c.submission),mis:pdfDate(c.mis),
+   crmQuery:q.yn||(q.rest?'Yes':'No'),crmNote:q.rest||q.cause,crmVisit:pdfDate(c.crmVisit),
+   offered:num(c.offered),approveAmt:num(c.approveAmt),approveDate:pdfDate(c.approveDate,true),
+   print:pr.yn||'No',printCause:pr.cause,signature:sg.yn||'No',signatureCause:sg.cause,
+   upload:up.yn||'No',uploadCause:up.cause,rocSubmit:rs.yn||'No',rocSubmitCause:rs.cause,
+   rocQuery:rq.yn||(rq.rest?'Yes':'No'),rocNote:rq.rest||rq.cause,
+   spillOver:/^\d+/.test((c.sl||'').trim())?'No':'Yes',decline:'No',
+   complied:cm.yn||'No',disb:db.yn||'No',disbCause:db.cause,disbDate:pdfDate(c.disbDate)});
+ });
+ return out;
+}
+function parsePdfCol(rows){
+ let cols=pdfCols(rows,[['sl',/^SL$/],['linkAc',/^Link$/],['loanAc',/^Loan$/,0],['accountName',/Account/],['collection',/Collection/],['monitoring',/Monitoring/],['disburseAmt',/DisburseA/],['disburseDate',/^Disburse$/],['installment',/Instalmen/],['tenure',/Tenu/],['days',/^Days$/],['overdue',/Overdue/],['outstanding',/Outstanding/],['repayment',/Repa/],['expiryDate',/LoanExpiry/],['par',/Already/]]);
+ if(cols.length<10)return[];
+ let out=[],amt=v=>String(v||'').replace(/[^0-9]/g,'');
+ rows.forEach(r=>{let c=pdfCells(r,cols);
+  if(!c.accountName||!/^\d{10,}$/.test((c.loanAc||'').replace(/\s/g,'')))return;
+  let colCell=(c.collection||'').trim(),cm2=colCell.match(/^(.*?)\s*(ok|No|\d{1,2})$/i);
+  if(cm2&&cm2[1]){c.accountName=c.accountName+' '+cm2[1];c.collection=cm2[2]}
+  out.push({linkAc:(c.linkAc||'').replace(/\s/g,''),loanAc:(c.loanAc||'').replace(/\s/g,''),
+   accountName:c.accountName.trim(),collection:(c.collection||'').trim(),monitoring:(c.monitoring||'').trim(),
+   disburseAmt:amt(c.disburseAmt),disburseDate:pdfDate(c.disburseDate),installment:amt(c.installment),
+   tenure:amt(c.tenure),days:amt(c.days),overdue:amt(c.overdue),outstanding:amt(c.outstanding),
+   repayment:amt(c.repayment),expiryDate:pdfDate(c.expiryDate),
+   par:/yes/i.test(c.par||'')?'Yes':'No',paid:{}});
+ });
+ return out;
+}
 async function ocrImport(inp){
  let file=inp.files[0];inp.value='';if(!file)return;
- showOcrModal('<div style="text-align:center;padding:20px">⏳ ছবির লেখা পড়ছি...<br><small>প্রথমবার একটু সময় লাগবে, Internet চালু রাখুন</small></div>');
+ showOcrModal('<div style="text-align:center;padding:20px">⏳ পড়ছি...<br><small>প্রথমবার একটু সময় লাগবে, Internet চালু রাখুন</small></div>');
  try{
+  ocrRows=[];
+  if(file.type=='application/pdf'){try{ocrRows=parsePdfFs(await pdfTextRows(file))}catch(e){ocrRows=[]}}
+  if(!ocrRows.length){
   if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
   let images=[];
   if(file.type=='application/pdf'){
-   if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
    let pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
    for(let i=1;i<=pdf.numPages;i++){let pg=await pdf.getPage(i),vp=pg.getViewport({scale:2.5}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;images.push(cv)}
   }else images=[file];
   let text='';
   for(let img of images){let r=await Tesseract.recognize(img,'eng+ben');text+=r.data.text+'\n'}
   ocrRows=parseOcr(text);
+  }
   if(!ocrRows.length){showOcrModal('<div style="text-align:center;padding:16px">❌ ছবি থেকে কোনো Proposal পড়তে পারলাম না।<br>পরিষ্কার, সোজা করে তোলা ছবি দিয়ে আবার চেষ্টা করুন।<br><br><button onclick="closeOcr()" style="padding:11px 26px;border:0;border-radius:999px;background:#E3F0FB;font-weight:800">✖ Close</button></div>');return}
   renderOcrPreview();
  }catch(e){showOcrModal('<div style="text-align:center;padding:16px">❌ পড়তে সমস্যা হয়েছে। Internet চালু করে আবার চেষ্টা করুন।<br><br><button onclick="closeOcr()" style="padding:11px 26px;border:0;border-radius:999px;background:#E3F0FB;font-weight:800">✖ Close</button></div>')}
@@ -2658,18 +2749,21 @@ document.getElementById('colForm').onsubmit=function(e){e.preventDefault();let d
 let colOcrRows=[];
 async function colOcrImport(inp){
  let file=inp.files[0];inp.value='';if(!file)return;
- showOcrModal('<div style="text-align:center;padding:20px">⏳ ছবির লেখা পড়ছি...<br><small>প্রথমবার একটু সময় লাগবে, Internet চালু রাখুন</small></div>');
+ showOcrModal('<div style="text-align:center;padding:20px">⏳ পড়ছি...<br><small>প্রথমবার একটু সময় লাগবে, Internet চালু রাখুন</small></div>');
  try{
+  colOcrRows=[];
+  if(file.type=='application/pdf'){try{colOcrRows=parsePdfCol(await pdfTextRows(file))}catch(e){colOcrRows=[]}}
+  if(!colOcrRows.length){
   if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
   let images=[];
   if(file.type=='application/pdf'){
-   if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
    let pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
    for(let i=1;i<=pdf.numPages;i++){let pg=await pdf.getPage(i),vp=pg.getViewport({scale:2.5}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;images.push(cv)}
   }else images=[file];
   let text='';
   for(let img of images){let r=await Tesseract.recognize(img,'eng');text+=r.data.text+'\n'}
   colOcrRows=parseColOcr(text);
+  }
   if(!colOcrRows.length){showOcrModal('<div style="text-align:center;padding:16px">❌ ছবি থেকে কোনো কাস্টমার পড়তে পারলাম না।<br>পরিষ্কার, সোজা করে তোলা ছবি দিয়ে আবার চেষ্টা করুন।<br><br><button onclick="closeOcr()" style="padding:11px 26px;border:0;border-radius:999px;background:#E3F0FB;font-weight:800">✖ Close</button></div>');return}
   renderColOcrPreview();
  }catch(e){showOcrModal('<div style="text-align:center;padding:16px">❌ পড়তে সমস্যা হয়েছে। Internet চালু করে আবার চেষ্টা করুন।<br><br><button onclick="closeOcr()" style="padding:11px 26px;border:0;border-radius:999px;background:#E3F0FB;font-weight:800">✖ Close</button></div>')}
@@ -2705,7 +2799,7 @@ function saveColOcr(){
  let upd=0;
  colOcrRows.forEach((d,i)=>{if(document.getElementById('colOcrChk'+i).checked){d.accountName=document.getElementById('colOcrName'+i).value.trim()||d.accountName;
   let ex=colData.findIndex(x=>(x.loanAc&&d.loanAc&&x.loanAc==d.loanAc)||(x.linkAc&&d.linkAc&&x.linkAc==d.linkAc));
-  if(ex>=0){let paid=colData[ex].paid||{},keepCol=colData[ex].collection||'',keepPar=colData[ex].par||'No';colData[ex]=Object.assign({},colData[ex],d);colData[ex].paid=paid;colData[ex].collection=keepCol;colData[ex].par=keepPar;upd++}else{colData.push(d);n++}}});
+  if(ex>=0){let paid=colData[ex].paid||{},keepCol=colData[ex].collection||'',keepPar=colData[ex].par||'No';colData[ex]=Object.assign({},colData[ex],d);colData[ex].paid=paid;if(!d.collection)colData[ex].collection=keepCol;if(!d.par)colData[ex].par=keepPar;upd++}else{colData.push(d);n++}}});
  colSave();renderCollection();closeOcr();alert(n+'জন নতুন যোগ হয়েছে, '+upd+'জন আপডেট হয়েছে ✅');
 }
 renderCollection();
