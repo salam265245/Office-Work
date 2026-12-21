@@ -2830,13 +2830,8 @@ renderCollection();
 <div style="background:#fff;border:1px solid #F3E8D3;border-radius:24px;padding:26px 22px;width:100%;max-width:380px;box-shadow:0 8px 30px rgba(0,0,0,.08)">
 <img class="ow-logo" alt="Office Work" style="display:block;width:130px;height:130px;border-radius:28px;margin:0 auto 10px;box-shadow:0 6px 20px rgba(0,0,0,.12)">
 <p style="text-align:center;color:#8B7355;font-size:13px;font-weight:700;margin:0 0 18px">Login করুন</p>
-<label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">User ID:</label>
-<input id="owUserId" type="text" autocomplete="username" style="width:100%;padding:12px;border:1px solid #E8E6DC;border-radius:12px;font-size:15px">
-<label style="display:block;font-size:13px;font-weight:700;margin:12px 0 4px">Password:</label>
-<input id="owPassword" type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid #E8E6DC;border-radius:12px;font-size:15px">
-<div id="owLoginMsg" style="color:#dc2626;font-size:13px;font-weight:700;margin-top:10px;min-height:16px"></div>
-<button onclick="owAuth('login')" style="width:100%;margin-top:6px;padding:14px;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800;font-size:15px">Login</button>
-<button onclick="owAuth('signup')" style="width:100%;margin-top:8px;padding:12px;border:1px solid #E8E6DC;border-radius:999px;background:#fff;font-weight:800;font-size:14px">নতুন অ্যাকাউন্ট তৈরি করুন</button>
+<div id="owLoginMsg" style="color:#dc2626;font-size:13px;font-weight:700;margin-top:10px;min-height:16px;text-align:center"></div>
+<button onclick="owAuth()" style="width:100%;margin-top:6px;padding:14px;border:1px solid #E8E6DC;border-radius:999px;background:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer"><span style="font-size:19px;font-weight:900"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span> Gmail দিয়ে Login করুন</button>
 </div></div>
 </body></html>
 <script>
@@ -2856,9 +2851,10 @@ function owLoadSdk(){
 function owInit(){
  return owLoadSdk().then(function(){
   if(!firebase.apps.length)firebase.initializeApp(OW_CONFIG);
+  firebase.auth().getRedirectResult().catch(function(){});
   firebase.auth().onAuthStateChanged(function(u){
    owUser=u||null;
-   if(u){localStorage.setItem('officework_uid',u.uid);localStorage.setItem('officework_userid',(u.email||'').replace('@officework.app',''));owShowLogin(false);owStartSync();}
+   if(u){localStorage.setItem('officework_uid',u.uid);localStorage.setItem('officework_userid',u.email||'');owShowLogin(false);owStartSync();}
    else{localStorage.removeItem('officework_uid');owShowLogin(true);if(owUnsub){owUnsub();owUnsub=null}}
    owUserInfo();
   });
@@ -2869,20 +2865,21 @@ owUserInfo();
 owInit().catch(function(){if(!localStorage.getItem('officework_uid'))owMsg('Internet চালু করে আবার চেষ্টা করুন');});
 window.addEventListener('online',function(){owInit().catch(function(){})});
 function owEmail(id){id=id.trim().toLowerCase();return id.indexOf('@')>0?id:id.replace(/[^a-z0-9._-]/g,'')+'@officework.app'}
-window.owAuth=function(mode){
- var id=document.getElementById('owUserId').value.trim(),pass=document.getElementById('owPassword').value;
- if(!id){owMsg('User ID লিখুন');return}
- if(pass.length<6){owMsg('Password কমপক্ষে ৬ অক্ষরের হতে হবে');return}
+window.owAuth=function(){
  owMsg('অপেক্ষা করুন...');
  owInit().then(function(){
-  var auth=firebase.auth();
-  return mode==='signup'?auth.createUserWithEmailAndPassword(owEmail(id),pass):auth.signInWithEmailAndPassword(owEmail(id),pass);
+  var provider=new firebase.auth.GoogleAuthProvider();
+  return firebase.auth().signInWithPopup(provider);
  }).then(function(){owMsg('')}).catch(function(e){
   var c=e&&e.code||'';
-  owMsg(c.indexOf('email-already-in-use')>=0?'এই User ID দিয়ে আগেই অ্যাকাউন্ট আছে, Login করুন':
-        c.indexOf('wrong-password')>=0||c.indexOf('invalid-credential')>=0?'User ID অথবা Password ভুল হয়েছে':
-        c.indexOf('user-not-found')>=0?'এই User ID-র অ্যাকাউন্ট নেই, নতুন অ্যাকাউন্ট তৈরি করুন':
-        c.indexOf('weak-password')>=0?'Password কমপক্ষে ৬ অক্ষরের হতে হবে':'Login হয়নি, Internet দেখে আবার চেষ্টা করুন');
+  if(c.indexOf('popup-blocked')>=0||c.indexOf('operation-not-supported')>=0){
+   var provider=new firebase.auth.GoogleAuthProvider();
+   firebase.auth().signInWithRedirect(provider);return;
+  }
+  owMsg(c.indexOf('popup-closed')>=0||c.indexOf('cancelled-popup')>=0?'Login বাতিল হয়েছে, আবার চেষ্টা করুন':
+        c.indexOf('unauthorized-domain')>=0?'এই ওয়েবসাইটের ঠিকানা Firebase-এ অনুমোদন দেওয়া নেই':
+        c.indexOf('network-request-failed')>=0?'Internet-এর সমস্যা, Internet দেখে আবার চেষ্টা করুন':
+        'Login হয়নি ('+(c||'অজানা সমস্যা')+')');
  });
 };
 window.owLogout=function(){
