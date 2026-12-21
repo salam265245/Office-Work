@@ -2863,7 +2863,6 @@ function owInit(){
  return owLoadSdk().then(function(){
   owReady=true;
   if(!firebase.apps.length)firebase.initializeApp(OW_CONFIG);
-  firebase.auth().getRedirectResult().catch(function(){});
   firebase.auth().onAuthStateChanged(function(u){
    owUser=u||null;
    if(u){localStorage.setItem('officework_uid',u.uid);localStorage.setItem('officework_userid',u.email||'');owShowLogin(false);owStartSync();}
