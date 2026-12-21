@@ -52,6 +52,12 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 #fsSection td{padding:8px 6px;border:1px solid #000;text-align:center;white-space:nowrap;color:#000}
 #fsSection tr.done{background:#FFFF00}
 #fsSection tr.declined td,#fsSection tr.declined td span{color:#FF0000;font-weight:700}
+#fsSection .tbl table{border-collapse:separate;border-spacing:0}
+#fsSection .tbl th:nth-child(1),#fsSection .tbl td:nth-child(1){position:sticky;left:0;width:44px;min-width:44px;max-width:44px;z-index:3;background:#fff}
+#fsSection .tbl th:nth-child(2),#fsSection .tbl td:nth-child(2){position:sticky;left:44px;width:150px;min-width:150px;max-width:150px;z-index:3;background:#fff;white-space:normal;word-break:break-word}
+#fsSection .tbl th:nth-child(1),#fsSection .tbl th:nth-child(2){background:#00B050;z-index:5}
+#fsSection .tbl tr.done td:nth-child(1),#fsSection .tbl tr.done td:nth-child(2){background:#FFFF00}
+#fsSection .tbl tr.declined select,#fsSection .tbl tr.declined input{color:#FF0000;font-weight:800}
 #fsSection tr.spillhead td{font-weight:800;text-align:left}
 #fsSection tr.totalrow td{font-weight:800}
 #fsSection td:nth-child(2){text-align:left;font-weight:700}
@@ -100,7 +106,7 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 <button onclick="openColForm()" style="padding:10px 16px;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800">➕ Add Customer</button><button onclick="document.getElementById('colOcrFile').click()" style="padding:10px 16px;border:0;border-radius:999px;background:#7c3aed;color:#fff;font-weight:800">📷 ছবি / PDF থেকে যোগ করুন</button><input type="file" id="colOcrFile" accept="image/*,application/pdf" style="display:none" onchange="colOcrImport(this)"><button onclick="colViewPdf()" style="padding:10px 16px;border:0;border-radius:999px;background:#d97706;color:#fff;font-weight:800">📄 View PDF</button>
 </div>
 <div id="colSummary" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>
-<div style="overflow:auto;background:#fff;border-radius:14px;border:1px solid #E8E6DC"><table style="border-collapse:collapse;min-width:1250px;width:100%;font-size:12px">
+<div style="overflow:auto;background:#fff;border-radius:14px;border:1px solid #E8E6DC"><table style="border-collapse:separate;border-spacing:0;min-width:1250px;width:100%;font-size:12px">
 <thead><tr id="colHead"></tr></thead><tbody id="colBody"></tbody><tfoot id="colFoot"></tfoot></table></div><div id="colParBox" style="margin-top:10px"></div>
 <div id="colModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;overflow:auto;padding:16px">
 <div style="background:#fff;border-radius:20px;padding:16px;max-width:480px;margin:10px auto">
@@ -177,7 +183,7 @@ function render(){
  let qv=q.value.toLowerCase(),list=data.map((d,i)=>({...d,i})).filter(d=>matchCard(d)&&d.name.toLowerCase().includes(qv)&&(!fRO.value||d.ro==fRO.value));
  status.textContent=cardFilter?('✓ '+labels[cardFilter]+' ('+list.length+' টি) — সব দেখতে কার্ডে আবার ক্লিক করুন'):'';
  let spill=list.filter(d=>d.spillOver=='Yes'),norm=list.filter(d=>d.spillOver!='Yes');
- let rowHtml=(d,sl)=>`<tr class="${d.disb=='Yes'?'done':''} ${d.decline=='Yes'?'declined':''}"><td>${sl}</td><td>${d.name}</td><td>${d.type}</td><td>${money(d.applied)}</td><td>${roName(d.ro)}</td><td>${dt(d.submission)}</td><td>${dt(d.mis)}</td><td>${yn(d.crmQuery)} ${d.crmNote||''}</td><td>${dtm(d.crmVisit)}</td><td>${money(d.offered)}</td><td>${money(d.approveAmt)}</td><td>${dday(d.approveDate)}</td><td>${yn(d.print,d.printCause)}</td><td>${yn(d.signature,d.signatureCause)}</td><td>${yn(d.upload,d.uploadCause)}</td><td>${yn(d.rocSubmit,d.rocSubmitCause)}</td><td>${yn(d.rocQuery)} ${d.rocNote||''}</td><td>${yn(d.complied)}</td><td>${d.disb=='Yes'?'ok':(d.disbCause||'')}</td><td>${dt(d.disbDate)}</td><td><button class="edit" onclick="edit(${d.i})">Edit</button> <button class="del" onclick="del(${d.i})">Delete</button></td></tr>`;
+ let rowHtml=(d,sl)=>`<tr class="${d.disb=='Yes'?'done':''} ${d.decline=='Yes'?'declined':''}"><td>${sl}</td><td>${d.name}</td><td>${d.type}</td><td>${money(d.applied)}</td><td>${roName(d.ro)}</td><td>${dt(d.submission)}</td><td>${dt(d.mis)}</td><td>${yn(d.crmQuery)} ${d.crmNote||''}</td><td>${dtm(d.crmVisit)}</td><td><select onchange="offeredChange(${d.i},this.value)" style="padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;background:transparent;max-width:118px"><option value="" ${d.decline!='Yes'&&!d.offered?'selected':''}>—</option><option value="decline" ${d.decline=='Yes'?'selected':''}>Decline</option><option value="approve" ${d.decline!='Yes'&&d.offered?'selected':''}>Approve Amount</option></select>${d.decline!='Yes'&&d.offered?`<br><input id="offAmt${d.i}" type="number" inputmode="decimal" value="${d.offered}" onchange="offeredAmt(${d.i},this.value)" style="width:64px;margin-top:4px;padding:5px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent">`:''}</td><td>${money(d.approveAmt)}</td><td>${dday(d.approveDate)}</td><td>${yn(d.print,d.printCause)}</td><td>${yn(d.signature,d.signatureCause)}</td><td>${yn(d.upload,d.uploadCause)}</td><td>${yn(d.rocSubmit,d.rocSubmitCause)}</td><td>${yn(d.rocQuery)} ${d.rocNote||''}</td><td>${yn(d.complied)}</td><td>${d.disb=='Yes'?'ok':(d.disbCause||'')}</td><td>${dt(d.disbDate)}</td><td><button class="edit" onclick="edit(${d.i})">Edit</button> <button class="del" onclick="del(${d.i})">Delete</button></td></tr>`;
  let tot=k=>list.reduce((a,d)=>a+(+d[k]||0),0);
  let disbTot=list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0);
  body.innerHTML=((spill.length?'<tr class="spillhead"><td></td><td>Spill Over</td><td colspan="19"></td></tr>'+spill.map(d=>rowHtml(d,'')).join(''):'')
@@ -188,6 +194,11 @@ function render(){
  let cs=[['all','মোট ফাইল',data.length],['applied','মোট Applied Amount (Lac)',lac(sum('applied'))],['offered','মোট Offered Amount (Lac)',lac(sum('offered'))],['approve','মোট Approved Amount (Lac)',lac(sum('approveAmt'))],['disb','Disbursement হয়েছে',data.filter(d=>d.disb=='Yes').length+' টি'],['query','Query আছে',data.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি']];
  cards.innerHTML=cs.map(x=>`<div class="card ${cardFilter==x[0]?'active':''}" onclick="cardClick('${x[0]}')"><b>${x[2]}</b><span>${x[1]}</span></div>`).join('');
 }
+function offeredChange(i,v){if(v=='decline'){data[i].decline='Yes';data[i].offered='';save();render()}
+else if(v=='approve'){let a=prompt('Offered Amount (Lac) লিখুন',data[i].offered||'');
+ if(a===null||a.trim()==''){render();return}
+ data[i].decline='No';data[i].offered=a.trim();save();render()}}
+function offeredAmt(i,v){data[i].offered=v;data[i].decline='No';save();render()}
 function openForm(){editId=-1;form.reset();toggleAllCause();title.textContent='Add Proposal';modal.style.display='block'}
 function closeForm(){modal.style.display='none'}
 function edit(i){editId=i;title.textContent='Edit Proposal';form.reset();let d=data[i];for(let k in d)if(form[k])form[k].value=d[k];toggleAllCause();modal.style.display='block'}
@@ -363,7 +374,7 @@ async function makePdf(){
  let list=pdfList(),y=(v,c)=>v=='Yes'?'Yes':'No'+(c?' ('+c+')':'');
  let esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  let spill=list.filter(d=>d.spillOver=='Yes'),norm=list.filter(d=>d.spillOver!='Yes');
- let mkRow=(d,sl)=>({d:d,r:[sl,d.name,d.type,d.applied||'',roName(d.ro),dt(d.submission),dt(d.mis),y(d.crmQuery)+' '+(d.crmNote||''),dtm(d.crmVisit),d.offered||'',d.approveAmt||'',dday(d.approveDate),y(d.print,d.printCause),y(d.signature,d.signatureCause),y(d.upload,d.uploadCause),y(d.rocSubmit,d.rocSubmitCause),y(d.rocQuery)+' '+(d.rocNote||''),y(d.complied),d.disb=='Yes'?'ok':(d.disbCause||''),dt(d.disbDate)]});
+ let mkRow=(d,sl)=>({d:d,r:[sl,d.name,d.type,d.applied||'',roName(d.ro),dt(d.submission),dt(d.mis),y(d.crmQuery)+' '+(d.crmNote||''),dtm(d.crmVisit),d.decline=='Yes'?'Decline':(d.offered||''),d.approveAmt||'',dday(d.approveDate),y(d.print,d.printCause),y(d.signature,d.signatureCause),y(d.upload,d.uploadCause),y(d.rocSubmit,d.rocSubmitCause),y(d.rocQuery)+' '+(d.rocNote||''),y(d.complied),d.disb=='Yes'?'ok':(d.disbCause||''),dt(d.disbDate)]});
  let rows=[...(spill.length?[{head:1}]:[]),...spill.map(d=>mkRow(d,'')),...norm.map((d,n)=>mkRow(d,n+1))];
  let tot=k=>list.reduce((a,d)=>a+(+d[k]||0),0);
  let disbTot=list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0);
@@ -2720,22 +2731,22 @@ function renderCollection(){
  f.innerHTML='<option value="">সব Monitoring Name</option>'+names.map(n=>'<option'+(n==cur?' selected':'')+'>'+n+'</option>').join('');
  let month=document.getElementById('colMonth').value;
  let list=colData.map((d,i)=>({d,i})).filter(x=>!f.value||x.d.monitoring==f.value);
- document.getElementById('colHead').innerHTML=colCols.map(c=>'<th style="background:'+(c=='Already Moved To PAR'?'#FF0000':'#00B050')+';color:#000;border:1px solid #000;padding:7px 4px;white-space:normal">'+c+'</th>').join('');
+ document.getElementById('colHead').innerHTML=colCols.map((c,ci)=>'<th style="background:'+(c=='Already Moved To PAR'?'#FF0000':'#00B050')+';color:#000;border:1px solid #000;padding:7px 4px;white-space:normal'+(ci==3?';position:sticky;left:0;z-index:5':'')+'">'+c+'</th>').join('');
  let esc=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
  document.getElementById('colBody').innerHTML=list.map((x,n)=>{let d=x.d,paid=d.paid&&d.paid[month];
   let red=d.par=='Yes',ok=String(d.collection||'').trim().toLowerCase()=='ok';
-  let td='border:1px solid #000;padding:6px;color:'+(red?'#FF0000':'#000')+';font-weight:'+(red?'700':'400');
+  let td='border:1px solid #000;padding:6px;background:'+(ok?'#FFFF00':'#fff')+';color:'+(red?'#FF0000':'#000')+';font-weight:'+(red?'700':'400');
   return '<tr><td style="'+td+';text-align:center">'+(n+1)+'</td>'
   +'<td style="'+td+';white-space:nowrap">'+esc(d.linkAc)+'</td><td style="'+td+';white-space:nowrap">'+esc(d.loanAc)+'</td>'
-  +'<td style="'+td+';white-space:nowrap;background:'+(ok?'#FFFF00':'transparent')+'">'+esc(d.accountName)+'</td>'
-  +'<td style="'+td+';text-align:center;background:'+(ok?'#FFFF00':'transparent')+'">'+esc(d.collection||'')+'</td>'
+  +'<td style="'+td+';white-space:nowrap;position:sticky;left:0;z-index:3">'+esc(d.accountName)+'</td>'
+  +'<td style="'+td+';text-align:center">'+esc(d.collection||'')+'</td>'
   +'<td style="'+td+';white-space:nowrap">'+esc(d.monitoring)+'</td>'
   +'<td style="'+td+';text-align:right">'+colFmt(d.disburseAmt)+'</td><td style="'+td+';white-space:nowrap;text-align:center">'+colDate(d.disburseDate)+'</td>'
   +'<td style="'+td+';text-align:right">'+colFmt(d.installment)+'</td><td style="'+td+';text-align:center">'+esc(d.tenure)+'</td><td style="'+td+';text-align:center">'+esc(d.days)+'</td>'
   +'<td style="'+td+';text-align:right">'+colFmt(d.overdue)+'</td>'
   +'<td style="'+td+';text-align:right">'+colFmt(d.outstanding)+'</td><td style="'+td+';text-align:center">'+esc(d.repayment||'')+'</td><td style="'+td+';white-space:nowrap;text-align:center">'+colDate(d.expiryDate)+'</td><td style="'+td+';text-align:center;font-weight:800">'+(d.par=='Yes'?'yes':'')+'</td>'
-  +'<td style="border:1px solid #000;padding:6px;text-align:center"><input type="checkbox" '+(paid?'checked':'')+' onchange="toggleColPaid('+x.i+',this.checked)" style="width:22px;height:22px"></td>'
-  +'<td style="border:1px solid #000;padding:6px;white-space:nowrap"><button onclick="openColForm('+x.i+')" style="border:0;background:#E3F0FB;border-radius:8px;padding:5px 8px">✏️</button> <button onclick="delCol('+x.i+')" style="border:0;background:#fee2e2;border-radius:8px;padding:5px 8px">🗑️</button></td></tr>'}).join('')
+  +'<td style="border:1px solid #000;padding:6px;text-align:center;background:'+(ok?'#FFFF00':'#fff')+'"><input type="checkbox" '+(paid?'checked':'')+' onchange="toggleColPaid('+x.i+',this.checked)" style="width:22px;height:22px"></td>'
+  +'<td style="border:1px solid #000;padding:6px;white-space:nowrap;background:'+(ok?'#FFFF00':'#fff')+'"><button onclick="openColForm('+x.i+')" style="border:0;background:#E3F0FB;border-radius:8px;padding:5px 8px">✏️</button> <button onclick="delCol('+x.i+')" style="border:0;background:#fee2e2;border-radius:8px;padding:5px 8px">🗑️</button></td></tr>'}).join('')
   ||'<tr><td colspan="18" style="padding:18px;text-align:center;color:#64748b">কোনো কাস্টমার নেই। ➕ Add Customer দিয়ে যোগ করুন।</td></tr>';
  let totOver=list.reduce((a,x)=>a+colNum(x.d.overdue),0),totOut=list.reduce((a,x)=>a+colNum(x.d.outstanding),0);
  let paidList=list.filter(x=>x.d.paid&&x.d.paid[month]),paidAmt=paidList.reduce((a,x)=>a+colNum(x.d.installment),0);
@@ -2956,7 +2967,7 @@ async function makeColPdf(){
  +head.map(c=>'<th style="border:1px solid #000;background:'+(c=='Already Moved To PAR'?'#FF0000':'#00B050')+';color:#000;padding:6px 3px">'+projEsc(c)+'</th>').join('')
  +'</tr></thead><tbody>'
  +(list.length?list.map((d,n)=>{let red=d.par=='Yes',ok=String(d.collection||'').trim().toLowerCase()=='ok';let cells=[n+1,d.linkAc,d.loanAc,d.accountName,d.collection||'',d.monitoring,colFmt(d.disburseAmt),colDate(d.disburseDate),colFmt(d.installment),d.tenure,d.days,colFmt(d.overdue),colFmt(d.outstanding),d.repayment||'',colDate(d.expiryDate),d.par=='Yes'?'yes':''];
-   return '<tr style="color:'+(red?'#FF0000':'#000')+';font-weight:'+(red?'700':'400')+'">'+cells.map((c,j)=>'<td style="border:1px solid #000;padding:6px 3px;text-align:'+(j==3?'left':'center')+';background:'+((ok&&(j==3||j==4))?'#FFFF00':'transparent')+'">'+projEsc(c)+'</td>').join('')+'</tr>'}).join('')
+   return '<tr style="color:'+(red?'#FF0000':'#000')+';font-weight:'+(red?'700':'400')+'">'+cells.map((c,j)=>'<td style="border:1px solid #000;padding:6px 3px;text-align:'+(j==3?'left':'center')+';background:'+(ok?'#FFFF00':'transparent')+'">'+projEsc(c)+'</td>').join('')+'</tr>'}).join('')
    +'<tr style="font-weight:800"><td colspan="8" style="border:1px solid #000;padding:6px 3px"></td><td style="border:1px solid #000;padding:6px 3px;text-align:center">'+colLac2(list.reduce((a,d)=>a+colNum(d.installment),0))+'</td><td colspan="3" style="border:1px solid #000;padding:6px 3px"></td><td style="border:1px solid #000;padding:6px 3px;text-align:center">'+colLac2(list.reduce((a,d)=>a+colNum(d.outstanding),0))+'</td><td colspan="3" style="border:1px solid #000;padding:6px 3px"></td></tr>'
  :'<tr><td colspan="16" style="border:1px solid #000;padding:8px;text-align:center">কোনো কাস্টমার নেই</td></tr>')
  +'</tbody></table>'
