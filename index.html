@@ -212,7 +212,7 @@ async function pdfTextRows(file){
 function pdfCols(rows,defs){
  let head=[];rows.forEach(r=>{if(r.y>r.pageH*0.65)head=head.concat(r.items)});
  let cols=[];
- defs.forEach(([key,re,occ])=>{let m=head.filter(it=>re.test(it.t));let it=(occ===-1?m[m.length-1]:m[occ||0]);if(it)cols.push({key:key,c:it.x+it.w/2})});
+ defs.forEach(([key,re,occ])=>{let m=head.filter(it=>re.test(it.t)).sort((a,b)=>a.x-b.x);let it=(occ===-1?m[m.length-1]:m[occ||0]);if(it)cols.push({key:key,c:it.x+it.w/2})});
  cols.sort((a,b)=>a.c-b.c);
  return cols;
 }
@@ -276,7 +276,7 @@ function parsePdfCol(rows){
   let colCell=(c.collection||'').trim(),cm2=colCell.match(/^(.*?)\s*(ok|No|\d{1,2})$/i);
   if(cm2&&cm2[1]){c.accountName=c.accountName+' '+cm2[1];c.collection=cm2[2]}
   out.push({linkAc:(c.linkAc||'').replace(/\s/g,''),loanAc:(c.loanAc||'').replace(/\s/g,''),
-   accountName:c.accountName.trim(),collection:(c.collection||'').trim(),monitoring:(c.monitoring||'').trim(),
+   accountName:c.accountName.trim(),collection:(c.collection||'').trim(),monitoring:normMon(c.monitoring),
    disburseAmt:amt(c.disburseAmt),disburseDate:pdfDate(c.disburseDate),installment:amt(c.installment),
    tenure:amt(c.tenure),days:amt(c.days),overdue:amt(c.overdue),outstanding:amt(c.outstanding),
    repayment:amt(c.repayment),expiryDate:pdfDate(c.expiryDate),
@@ -2714,6 +2714,7 @@ function colLac(v){return (v/100000).toFixed(2).replace(/\.?0+$/,'')+' Lac'}
 function colDate(v){if(!v)return'';let p=v.split('-');return p.length==3?(+p[2])+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+'-'+p[0].slice(2):v}
 function colLac2(v){let x=v/100000;return (Number.isInteger(x)?x:x.toFixed(2))+' Lac'}
 function renderCollection(){
+ colData.forEach(d=>{if(d.monitoring)d.monitoring=normMon(d.monitoring)});
  let f=document.getElementById('colFilter'),cur=f.value;
  let names=[...new Set(colData.map(d=>d.monitoring).filter(Boolean))];
  f.innerHTML='<option value="">সব Monitoring Name</option>'+names.map(n=>'<option'+(n==cur?' selected':'')+'>'+n+'</option>').join('');
@@ -2780,6 +2781,12 @@ async function colOcrImport(inp){
   renderColOcrPreview();
  }catch(e){showOcrModal('<div style="text-align:center;padding:16px">❌ পড়তে সমস্যা হয়েছে। Internet চালু করে আবার চেষ্টা করুন।<br><br><button onclick="closeOcr()" style="padding:11px 26px;border:0;border-radius:999px;background:#E3F0FB;font-weight:800">✖ Close</button></div>')}
 }
+function normMon(v){let t=String(v||'').toUpperCase().replace(/[^A-Z]/g,'');
+ if(t.includes('ROBIUL'))return 'MD. ROBIUL ISLAM';
+ if(t.includes('ABOTOS')||t.includes('ADHIKAR'))return 'BHABOTOS ADHIKARE';
+ if(t.includes('KAWSAR'))return 'Md. Kawsar Ahmed';
+ if(t.includes('SALAM'))return 'ABDUS SALAM';
+ return String(v||'').trim();}
 function parseColOcr(text){
  let months={jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
  let rows=[];
@@ -2790,7 +2797,7 @@ function parseColOcr(text){
   let dates=[...L.matchAll(/(\d{1,2})[- ]([A-Za-z]{3})[a-z]*[- ](\d{2,4})/g)].map(m=>{let y=m[3].length==2?'20'+m[3]:m[3];return y+'-'+(months[m[2].toLowerCase()]||'01')+'-'+m[1].padStart(2,'0')});
   let amts=[...L.matchAll(/\b\d{1,3}(?:,\d{3})+\b/g)].map(m=>m[0].replace(/,/g,''));
   let monMatch=L.match(/(MD\.?\s*ROBIUL\s*ISLAM|BHABOTOS\s*ADHIKARE|MD\.?\s*KAWSAR\s*AHMED|ABDUS\s*SALAM|ROBIUL|BHABOTOS|KAWSAR)/i);
-  let monitoring=monMatch?monMatch[0].replace(/\s+/g,' '):'';
+  let monitoring=monMatch?normMon(monMatch[0]):'';
   let afterAc=L.slice(L.indexOf(acs[acs.length-1])+acs[acs.length-1].length);
   let accountName=(monMatch?afterAc.slice(0,afterAc.toUpperCase().indexOf(monMatch[0].toUpperCase().split(' ')[0])):afterAc).replace(/[^A-Za-z&.\/ ]/g,'').replace(/\s+/g,' ').trim();
   let tail=L.replace(/\b\d{10,}\b/g,'').replace(/\d{1,2}[- ][A-Za-z]{3}[a-z]*[- ]\d{2,4}/g,'');
@@ -2810,7 +2817,8 @@ function saveColOcr(){
  let n=0;
  let upd=0;
  colOcrRows.forEach((d,i)=>{if(document.getElementById('colOcrChk'+i).checked){d.accountName=document.getElementById('colOcrName'+i).value.trim()||d.accountName;
-  let ex=colData.findIndex(x=>(x.loanAc&&d.loanAc&&x.loanAc==d.loanAc)||(x.linkAc&&d.linkAc&&x.linkAc==d.linkAc));
+  let nm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  let ex=colData.findIndex(x=>(x.loanAc&&d.loanAc&&x.loanAc==d.loanAc)||(x.linkAc&&d.linkAc&&x.linkAc==d.linkAc)||(nm(x.accountName)&&nm(x.accountName)==nm(d.accountName)));
   if(ex>=0){let paid=colData[ex].paid||{},keepCol=colData[ex].collection||'',keepPar=colData[ex].par||'No';colData[ex]=Object.assign({},colData[ex],d);colData[ex].paid=paid;if(!d.collection)colData[ex].collection=keepCol;if(!d.par)colData[ex].par=keepPar;upd++}else{colData.push(d);n++}}});
  colSave();renderCollection();closeOcr();alert(n+'জন নতুন যোগ হয়েছে, '+upd+'জন আপডেট হয়েছে ✅');
 }
