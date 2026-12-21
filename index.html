@@ -2828,16 +2828,26 @@ renderCollection();
 </script>
 <div id="owLogin" style="position:fixed;inset:0;background:#FFFBF7;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px">
 <div style="background:#fff;border:1px solid #F3E8D3;border-radius:24px;padding:26px 22px;width:100%;max-width:380px;box-shadow:0 8px 30px rgba(0,0,0,.08)">
-<img class="ow-logo" alt="Office Work" style="display:block;width:130px;height:130px;border-radius:28px;margin:0 auto 10px;box-shadow:0 6px 20px rgba(0,0,0,.12)">
-<p style="text-align:center;color:#8B7355;font-size:13px;font-weight:700;margin:0 0 18px">Login করুন</p>
+<div style="position:relative;width:170px;margin:0 auto 18px">
+<img id="owPhoto" alt="Profile" style="display:block;width:170px;height:170px;border-radius:50%;object-fit:cover">
+<label for="owPhotoInput" style="position:absolute;right:-14px;bottom:8px;width:52px;height:52px;border-radius:50%;background:#C9A86A;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15)">📷</label>
+<input id="owPhotoInput" type="file" accept="image/*" style="display:none" onchange="owPhotoChange(this)">
+</div>
+<input id="owEmail" type="email" autocomplete="email" placeholder="Email - your@email.com" style="width:100%;padding:15px;border:1px solid #E8E6DC;border-radius:14px;font-size:15px;box-sizing:border-box;margin-bottom:12px">
+<div style="position:relative;margin-bottom:14px"><input id="owPassword" type="password" autocomplete="current-password" placeholder="Password - 6+ অক্ষর" style="width:100%;padding:15px 48px 15px 15px;border:1px solid #E8E6DC;border-radius:14px;font-size:15px;box-sizing:border-box"><button type="button" onclick="var i=document.getElementById('owPassword');var show=i.type==='password';i.type=show?'text':'password';this.textContent=show?'🙈':'👁';i.focus()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:20px;padding:6px;cursor:pointer;line-height:1">👁</button></div>
+<div style="display:flex;gap:12px">
+<button onclick="owAuth('login')" style="flex:1;padding:15px;border:0;border-radius:14px;background:#E3F0FA;font-weight:800;font-size:16px;cursor:pointer">Login</button>
+<button onclick="owAuth('signup')" style="flex:1;padding:15px;border:1px solid #E8E6DC;border-radius:14px;background:#fff;font-weight:800;font-size:16px;cursor:pointer">Sign Up</button>
+</div>
 <div id="owLoginMsg" style="color:#dc2626;font-size:13px;font-weight:700;margin-top:10px;min-height:16px;text-align:center"></div>
-<button onclick="owAuth()" style="width:100%;margin-top:6px;padding:14px;border:1px solid #E8E6DC;border-radius:999px;background:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer"><span style="font-size:19px;font-weight:900"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span> Gmail দিয়ে Login করুন</button>
+<p style="text-align:center;margin:8px 0 10px"><a href="#" onclick="owForgot();return false" style="color:#B89B5E;font-weight:700">Forgot Password? / পাসওয়ার্ড ভুলে গেছেন?</a></p>
+<p style="text-align:center;color:#8B7355;font-size:14px;line-height:1.6;margin:0">আগে Account থাকলে Login, না থাকলে Sign Up - Email লিখে Forgot এ ক্লিক করলে Reset লিংক যাবে</p>
 </div></div>
 </body></html>
 <script>
 (function(){
 var OW_CONFIG={apiKey:'AIzaSyDn4xc_Z2etlIEVzuNtHcR-2-3B81D2kaU',authDomain:'lifestyle-app-d4bc0.firebaseapp.com',projectId:'lifestyle-app-d4bc0',storageBucket:'lifestyle-app-d4bc0.firebasestorage.app',messagingSenderId:'494296989508',appId:'1:494296989508:web:aa6b3aa501e3f65fcd2111'};
-var OW_KEYS=['proposalTrackerV2','collectionV1','projectionV1','fileStatusProfile'];
+var OW_KEYS=['proposalTrackerV2','collectionV1','projectionV1','fileStatusProfile','officework_photo'];
 var owUser=null,owUnsub=null,owApplying=false,owPushTimer=null,owLastSent='';
 function owMsg(t){document.getElementById('owLoginMsg').textContent=t||''}
 function owShowLogin(show){document.getElementById('owLogin').style.display=show?'flex':'none'}
@@ -2848,8 +2858,10 @@ function owLoadSdk(){
   .then(function(){return __loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js')})
   .then(function(){return __loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js')});
 }
+var owReady=false;
 function owInit(){
  return owLoadSdk().then(function(){
+  owReady=true;
   if(!firebase.apps.length)firebase.initializeApp(OW_CONFIG);
   firebase.auth().getRedirectResult().catch(function(){});
   firebase.auth().onAuthStateChanged(function(u){
@@ -2865,22 +2877,46 @@ owUserInfo();
 owInit().catch(function(){if(!localStorage.getItem('officework_uid'))owMsg('Internet চালু করে আবার চেষ্টা করুন');});
 window.addEventListener('online',function(){owInit().catch(function(){})});
 function owEmail(id){id=id.trim().toLowerCase();return id.indexOf('@')>0?id:id.replace(/[^a-z0-9._-]/g,'')+'@officework.app'}
-window.owAuth=function(){
+var OW_PHOTO_DEFAULT="data:image/webp;base64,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";
+window.owSetPhoto=function(){var i=document.getElementById('owPhoto');if(i)i.src=localStorage.getItem('officework_photo')||OW_PHOTO_DEFAULT};
+window.owPhotoChange=function(input){
+ var f=input.files&&input.files[0];if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){var img=new Image();img.onload=function(){
+  var side=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=320;cv.height=320;
+  cv.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,320,320);
+  localStorage.setItem('officework_photo',cv.toDataURL('image/jpeg',0.82));owSetPhoto();
+ };img.src=r.result};
+ r.readAsDataURL(f);input.value='';
+};
+owSetPhoto();
+window.owAuth=function(mode){
+ var email=document.getElementById('owEmail').value.trim(),pass=document.getElementById('owPassword').value;
+ if(!email){owMsg('Email লিখুন');return}
+ if(pass.length<6){owMsg('Password কমপক্ষে ৬ অক্ষরের হতে হবে');return}
  owMsg('অপেক্ষা করুন...');
  owInit().then(function(){
-  var provider=new firebase.auth.GoogleAuthProvider();
-  return firebase.auth().signInWithPopup(provider);
+  var auth=firebase.auth();
+  return mode==='signup'?auth.createUserWithEmailAndPassword(email,pass):auth.signInWithEmailAndPassword(email,pass);
  }).then(function(){owMsg('')}).catch(function(e){
   var c=e&&e.code||'';
-  if(c.indexOf('popup-blocked')>=0||c.indexOf('operation-not-supported')>=0){
-   var provider=new firebase.auth.GoogleAuthProvider();
-   firebase.auth().signInWithRedirect(provider);return;
-  }
-  owMsg(c.indexOf('popup-closed')>=0||c.indexOf('cancelled-popup')>=0?'Login বাতিল হয়েছে, আবার চেষ্টা করুন':
-        c.indexOf('unauthorized-domain')>=0?'এই ওয়েবসাইটের ঠিকানা Firebase-এ অনুমোদন দেওয়া নেই':
+  owMsg(c.indexOf('email-already-in-use')>=0?'এই Email দিয়ে আগেই Account আছে, Login করুন':
+        c.indexOf('wrong-password')>=0||c.indexOf('invalid-credential')>=0?'Email অথবা Password ভুল হয়েছে':
+        c.indexOf('user-not-found')>=0?'এই Email-এর Account নেই, Sign Up করুন':
+        c.indexOf('invalid-email')>=0?'Email ঠিকমতো লিখুন':
+        c.indexOf('weak-password')>=0?'Password কমপক্ষে ৬ অক্ষরের হতে হবে':
+        c.indexOf('too-many-requests')>=0?'অনেকবার ভুল চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন':
         c.indexOf('network-request-failed')>=0?'Internet-এর সমস্যা, Internet দেখে আবার চেষ্টা করুন':
-        'Login হয়নি ('+(c||'অজানা সমস্যা')+')');
+        'Login হয়নি: '+((e&&e.message)||c||'অজানা সমস্যা'));
  });
+};
+window.owForgot=function(){
+ var email=document.getElementById('owEmail').value.trim();
+ if(!email){owMsg('আগে উপরে Email লিখুন, তারপর Forgot-এ ক্লিক করুন');return}
+ owMsg('অপেক্ষা করুন...');
+ owInit().then(function(){return firebase.auth().sendPasswordResetEmail(email)})
+ .then(function(){var m=document.getElementById('owLoginMsg');m.style.color='#059669';m.textContent='Reset লিংক আপনার Email-এ পাঠানো হয়েছে'})
+ .catch(function(e){owMsg('Reset লিংক পাঠানো যায়নি: '+((e&&e.message)||'অজানা সমস্যা'))});
 };
 window.owLogout=function(){
  if(!confirm('Logout করবেন?'))return;
@@ -2912,7 +2948,7 @@ function owApply(payload){
  try{render()}catch(e){}
  try{renderCollection()}catch(e){}
  try{renderProjection()}catch(e){}
- try{loadProfileForm()}catch(e){}
+ try{loadProfileForm()}catch(e){} try{owSetPhoto()}catch(e){}
 }
 function owStartSync(){
  if(owUnsub)owUnsub();
