@@ -53,13 +53,13 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 #fsSection tr.done{background:#FFFF00}
 #fsSection tr.declined td,#fsSection tr.declined td span{color:#FF0000;font-weight:700}
 #fsSection .tbl table{border-collapse:separate;border-spacing:0}
-#fsSection .tbl th:nth-child(2),#fsSection .tbl td:nth-child(2){position:sticky;left:0;width:120px;min-width:120px;max-width:120px;z-index:3;background:#fff;white-space:normal;word-break:break-word}
-#fsSection .tbl th:nth-child(2){background:#00B050;z-index:5}
-#fsSection .tbl tr.done td:nth-child(2){background:#FFFF00}
+#fsSection .tbl th.pname,#fsSection .tbl td.pname{position:sticky;left:0;width:120px;min-width:120px;max-width:120px;z-index:3;background:#fff;white-space:normal;word-break:break-word}
+#fsSection .tbl th.pname{background:#00B050;z-index:5}
+#fsSection .tbl tr.done td.pname{background:#FFFF00}
 #fsSection .tbl tr.declined select,#fsSection .tbl tr.declined input{color:#FF0000;font-weight:800}
 #fsSection tr.spillhead td{font-weight:800;text-align:left}
 #fsSection tr.totalrow td{font-weight:800}
-#fsSection td:nth-child(2){text-align:left;font-weight:700}
+#fsSection td.pname{text-align:left;font-weight:700}
 #fsSection .yes{font-weight:700}
 #fsSection .no{font-weight:700}
 #fsSection .edit{background:#dbeafe}
@@ -162,7 +162,7 @@ data.forEach(d=>{['applied','offered','approveAmt'].forEach(k=>{if(+d[k]>1000)d[
 let editId=-1,cardFilter='';
 const causeFields=['print','signature','upload','rocSubmit','disb'];
 const cols=['SL No','Proposal Name','Fresh/Repeat','Applied Amount (Lac)','RO Name','Submission Date','MIS Entry Date','CRM Query','CRM Visit','Offered Amount (Lac)','Approved Amount (Lac)','Approve Date','Print','Signature','Upload','ROC Submit','ROC Query','Complied','Disbursement','Disbursement Date','Action'];
-head.innerHTML=cols.map(c=>'<th>'+c+'</th>').join('');
+head.innerHTML=cols.map(c=>'<th'+(c=='Proposal Name'?' class="pname"':'')+'>'+c+'</th>').join('');
 function save(){localStorage.setItem('proposalTrackerV2',JSON.stringify(data))}
 function money(v){return v?(+v):''}
 function roName(v){return v=='Abdus Salam'?'A. Salam':(v||'')}
@@ -182,24 +182,36 @@ function render(){
  let qv=q.value.toLowerCase(),list=data.map((d,i)=>({...d,i})).filter(d=>matchCard(d)&&d.name.toLowerCase().includes(qv)&&(!fRO.value||d.ro==fRO.value));
  status.textContent=cardFilter?('✓ '+labels[cardFilter]+' ('+list.length+' টি) — সব দেখতে কার্ডে আবার ক্লিক করুন'):'';
  let spill=list.filter(d=>d.spillOver=='Yes'),norm=list.filter(d=>d.spillOver!='Yes');
- let rowHtml=(d,sl,first)=>`<tr class="${d.disb=='Yes'?'done':''} ${d.decline=='Yes'?'declined':''}">${first==null?`<td>${sl}</td>`:first}<td>${d.name}</td><td>${d.type}</td><td>${money(d.applied)}</td><td>${roName(d.ro)}</td><td>${dt(d.submission)}</td><td>${dt(d.mis)}</td><td>${yn(d.crmQuery)} ${d.crmNote||''}</td><td>${dtm(d.crmVisit)}</td><td><select onchange="offeredChange(${d.i},this.value)" style="padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;background:transparent;max-width:118px"><option value="" ${d.decline!='Yes'&&!d.offered&&!d.approveAmt?'selected':''}>—</option><option value="decline" ${d.decline=='Yes'?'selected':''}>Decline</option><option value="offered" ${d.decline!='Yes'&&(d.offeredMode=='offered'||(!d.offeredMode&&d.offered))?'selected':''}>Offered</option><option value="approved" ${d.decline!='Yes'&&(d.offeredMode=='approved'||(!d.offeredMode&&!d.offered&&d.approveAmt))?'selected':''}>Approved</option></select>${d.decline!='Yes'&&d.offered?`<br><span style="font-size:11px;font-weight:700">Offered:</span> <input type="number" inputmode="decimal" value="${d.offered}" onchange="offeredAmt(${d.i},this.value)" style="width:56px;margin-top:4px;padding:5px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent">`:''}${d.decline!='Yes'&&d.approveAmt?`<br><span style="font-size:11px;font-weight:700">Approved:</span> <input type="number" inputmode="decimal" value="${d.approveAmt}" onchange="approvedAmt(${d.i},this.value)" style="width:56px;margin-top:4px;padding:5px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent">`:''}</td><td>${money(d.approveAmt)}</td><td>${dday(d.approveDate)}</td><td>${yn(d.print,d.printCause)}</td><td>${yn(d.signature,d.signatureCause)}</td><td>${yn(d.upload,d.uploadCause)}</td><td>${yn(d.rocSubmit,d.rocSubmitCause)}</td><td>${yn(d.rocQuery)} ${d.rocNote||''}</td><td>${yn(d.complied)}</td><td>${d.disb=='Yes'?'ok':(d.disbCause||'')}</td><td>${dt(d.disbDate)}</td><td><button class="edit" onclick="edit(${d.i})">Edit</button> <button class="del" onclick="del(${d.i})">Delete</button></td></tr>`;
+ let rowHtml=(d,sl,first)=>`<tr class="${d.disb=='Yes'?'done':''} ${d.decline=='Yes'?'declined':''}">${first==null?`<td>${sl}</td>`:first}<td class="pname">${d.name}</td><td>${d.type}</td><td>${money(d.applied)}</td><td>${roName(d.ro)}</td><td>${dt(d.submission)}</td><td>${dt(d.mis)}</td><td>${yn(d.crmQuery)} ${d.crmNote||''}</td><td>${dtm(d.crmVisit)}</td><td><select onchange="offeredChange(${d.i},this.value)" style="padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;background:transparent;max-width:118px"><option value="" ${d.decline!='Yes'&&!d.offered&&!d.approveAmt?'selected':''}>—</option><option value="decline" ${d.decline=='Yes'?'selected':''}>Decline</option><option value="offered" ${d.decline!='Yes'&&(d.offeredMode=='offered'||(!d.offeredMode&&d.offered))?'selected':''}>Offered</option><option value="approved" ${d.decline!='Yes'&&(d.offeredMode=='approved'||(!d.offeredMode&&!d.offered&&d.approveAmt))?'selected':''}>Approved</option></select>${d.decline!='Yes'&&d.offered?`<br><span style="font-size:11px;font-weight:700">Offered:</span> <input type="number" inputmode="decimal" value="${d.offered}" onchange="offeredAmt(${d.i},this.value)" style="width:56px;margin-top:4px;padding:5px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent">`:''}${d.decline!='Yes'&&d.approveAmt?`<br><span style="font-size:11px;font-weight:700">Approved:</span> <input type="number" inputmode="decimal" value="${d.approveAmt}" onchange="approvedAmt(${d.i},this.value)" style="width:56px;margin-top:4px;padding:5px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent">`:''}</td><td>${money(d.approveAmt)}</td><td>${dday(d.approveDate)}</td><td>${yn(d.print,d.printCause)}</td><td>${yn(d.signature,d.signatureCause)}</td><td>${yn(d.upload,d.uploadCause)}</td><td>${yn(d.rocSubmit,d.rocSubmitCause)}</td><td>${yn(d.rocQuery)} ${d.rocNote||''}</td><td>${yn(d.complied)}</td><td>${d.disb=='Yes'?'ok':(d.disbCause||'')}</td><td>${dt(d.disbDate)}</td><td><button class="edit" onclick="edit(${d.i})">Edit</button> <button class="del" onclick="del(${d.i})">Delete</button></td></tr>`;
  let tot=k=>list.reduce((a,d)=>a+(+d[k]||0),0);
  let disbTot=list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0);
  body.innerHTML=((spill.length?spill.map((d,n)=>rowHtml(d,'',n==0?`<td rowspan="${spill.length}" style="vertical-align:middle;font-weight:800"><span style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap">Spill Over</span></td>`:'')).join(''):'')
  +norm.map((d,n)=>rowHtml(d,n+1)).join('')
- +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td>Total</td><td></td><td>${tot('applied')}</td><td></td><td></td><td></td><td></td><td></td><td>${tot('offered')}</td><td>${tot('approveAmt')}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${disbTot}</td><td></td><td></td></tr>`:''))
+ +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${tot('applied')}</td><td></td><td></td><td></td><td></td><td></td><td>${tot('offered')}</td><td>${tot('approveAmt')}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${disbTot}</td><td></td><td></td></tr>`:''))
  ||'<tr><td colspan="21">কোনো ফাইল নেই</td></tr>';
  let sum=k=>data.reduce((s,d)=>s+(+d[k]||0),0);
  let cs=[['all','মোট ফাইল',data.length],['applied','মোট Applied Amount (Lac)',lac(sum('applied'))],['offered','মোট Offered Amount (Lac)',lac(sum('offered'))],['approve','মোট Approved Amount (Lac)',lac(sum('approveAmt'))],['disb','Disbursement হয়েছে',data.filter(d=>d.disb=='Yes').length+' টি'],['query','Query আছে',data.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি']];
  cards.innerHTML=cs.map(x=>`<div class="card ${cardFilter==x[0]?'active':''}" onclick="cardClick('${x[0]}')"><b>${x[2]}</b><span>${x[1]}</span></div>`).join('');
 }
+function numPrompt(label,cur,cb){
+ let m=document.createElement('div');
+ m.style.cssText='position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+ m.innerHTML='<div style="background:#fff;border-radius:16px;padding:18px;width:100%;max-width:320px"><div style="font-weight:800;margin-bottom:10px">'+label+'</div><input type="number" inputmode="decimal" step="any" value="'+(cur||'')+'" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:18px;font-weight:800;text-align:center"><div style="display:flex;gap:8px;margin-top:14px"><button data-x="0" style="flex:1;padding:12px;border:0;border-radius:10px;background:#e2e8f0;font-weight:800">বাতিল</button><button data-x="1" style="flex:1;padding:12px;border:0;border-radius:10px;background:#059669;color:#fff;font-weight:800">ঠিক আছে</button></div></div>';
+ document.body.appendChild(m);
+ let inp=m.querySelector('input');setTimeout(()=>{inp.focus();inp.select()},50);
+ let done=v=>{m.remove();cb(v)};
+ m.querySelector('[data-x="0"]').onclick=()=>done(null);
+ m.querySelector('[data-x="1"]').onclick=()=>done(inp.value);
+ inp.onkeydown=e=>{if(e.key=='Enter')done(inp.value)};
+}
 function offeredChange(i,v){if(v=='decline'){data[i].decline='Yes';data[i].offered='';data[i].approveAmt='';data[i].offeredMode='';save();render()}
 else if(v=='offered'||v=='approved'){let isOff=v=='offered';
- let a=prompt((isOff?'Offered':'Approved')+' Amount (Lac) লিখুন',(isOff?data[i].offered:data[i].approveAmt)||'');
- if(a===null||a.trim()==''){render();return}
+ numPrompt((isOff?'Offered':'Approved')+' Amount (Lac) লিখুন',(isOff?data[i].offered:data[i].approveAmt)||'',function(a){
+ if(a===null||String(a).trim()==''){render();return}
  data[i].decline='No';data[i].offeredMode=v;
- if(isOff)data[i].offered=a.trim();else data[i].approveAmt=a.trim();
- save();render()}}
+ if(isOff)data[i].offered=String(a).trim();else data[i].approveAmt=String(a).trim();
+ save();render()})}
+else render()}
 function offeredAmt(i,v){data[i].offered=v;data[i].decline='No';save();render()}
 function approvedAmt(i,v){data[i].approveAmt=v;data[i].decline='No';save();render()}
 function openForm(){editId=-1;form.reset();toggleAllCause();title.textContent='Add Proposal';modal.style.display='block'}
@@ -3030,6 +3042,25 @@ function liCalc(){
  function row(k,v,big){return '<div style="display:flex;justify-content:space-between;padding:11px 4px;border-top:1px solid #F3E8D3;'+(big?'font-size:19px;font-weight:900;color:#1B5E20':'font-weight:700')+'"><span>'+k+'</span><span>'+v+'</span></div>'}
  out.innerHTML=row('Coverage Amount','৳ '+liFmt(coverage))+row('Rate (প্রতি হাজারে)',rate)+row('Insurance Premium','৳ '+liFmt(premium),1);
 }
+</script>
+<script>
+(function(){
+ function fix(root){
+  (root.querySelectorAll?root.querySelectorAll('input'):[]).forEach(function(el){
+   var t=(el.type||'text').toLowerCase();
+   if(t=='number'){el.setAttribute('inputmode','decimal')}
+   else if(t=='tel'){el.setAttribute('inputmode','tel')}
+   else if(t=='text'){
+    var k=((el.name||'')+' '+(el.id||'')+' '+(el.placeholder||'')).toLowerCase();
+    if(/mobile|phone/.test(k))el.setAttribute('inputmode','tel');
+    else if(/accountno|a\/cno|linkac|loanac|acno/.test(k.replace(/\s/g,'')))el.setAttribute('inputmode','numeric');
+    else if(/amount|lac|tenor|tenure|installment|outstanding|overdue|premium|coverage/.test(k)&&!/name/.test(k))el.setAttribute('inputmode','decimal');
+   }
+  });
+ }
+ fix(document);
+ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType==1)fix(n.parentNode||document)})})}).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body></html>
 <script>
