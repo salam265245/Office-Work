@@ -1,0 +1,17 @@
+{
+  "name": "Office Work",
+  "short_name": "Office Work",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#FFFBF7",
+  "theme_color": "#065f46",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
