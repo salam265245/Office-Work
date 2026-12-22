@@ -182,22 +182,26 @@ function render(){
  let qv=q.value.toLowerCase(),list=data.map((d,i)=>({...d,i})).filter(d=>matchCard(d)&&d.name.toLowerCase().includes(qv)&&(!fRO.value||d.ro==fRO.value));
  status.textContent=cardFilter?('✓ '+labels[cardFilter]+' ('+list.length+' টি) — সব দেখতে কার্ডে আবার ক্লিক করুন'):'';
  let spill=list.filter(d=>d.spillOver=='Yes'),norm=list.filter(d=>d.spillOver!='Yes');
- let rowHtml=(d,sl)=>`<tr class="${d.disb=='Yes'?'done':''} ${d.decline=='Yes'?'declined':''}"><td>${sl}</td><td>${d.name}</td><td>${d.type}</td><td>${money(d.applied)}</td><td>${roName(d.ro)}</td><td>${dt(d.submission)}</td><td>${dt(d.mis)}</td><td>${yn(d.crmQuery)} ${d.crmNote||''}</td><td>${dtm(d.crmVisit)}</td><td><select onchange="offeredChange(${d.i},this.value)" style="padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;background:transparent;max-width:118px"><option value="" ${d.decline!='Yes'&&!d.offered?'selected':''}>—</option><option value="decline" ${d.decline=='Yes'?'selected':''}>Decline</option><option value="approve" ${d.decline!='Yes'&&d.offered?'selected':''}>Approve Amount</option></select>${d.decline!='Yes'&&d.offered?`<br><input id="offAmt${d.i}" type="number" inputmode="decimal" value="${d.offered}" onchange="offeredAmt(${d.i},this.value)" style="width:64px;margin-top:4px;padding:5px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent">`:''}</td><td>${money(d.approveAmt)}</td><td>${dday(d.approveDate)}</td><td>${yn(d.print,d.printCause)}</td><td>${yn(d.signature,d.signatureCause)}</td><td>${yn(d.upload,d.uploadCause)}</td><td>${yn(d.rocSubmit,d.rocSubmitCause)}</td><td>${yn(d.rocQuery)} ${d.rocNote||''}</td><td>${yn(d.complied)}</td><td>${d.disb=='Yes'?'ok':(d.disbCause||'')}</td><td>${dt(d.disbDate)}</td><td><button class="edit" onclick="edit(${d.i})">Edit</button> <button class="del" onclick="del(${d.i})">Delete</button></td></tr>`;
+ let rowHtml=(d,sl,first)=>`<tr class="${d.disb=='Yes'?'done':''} ${d.decline=='Yes'?'declined':''}">${first==null?`<td>${sl}</td>`:first}<td>${d.name}</td><td>${d.type}</td><td>${money(d.applied)}</td><td>${roName(d.ro)}</td><td>${dt(d.submission)}</td><td>${dt(d.mis)}</td><td>${yn(d.crmQuery)} ${d.crmNote||''}</td><td>${dtm(d.crmVisit)}</td><td><select onchange="offeredChange(${d.i},this.value)" style="padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;background:transparent;max-width:118px"><option value="" ${d.decline!='Yes'&&!d.offered&&!d.approveAmt?'selected':''}>—</option><option value="decline" ${d.decline=='Yes'?'selected':''}>Decline</option><option value="offered" ${d.decline!='Yes'&&(d.offeredMode=='offered'||(!d.offeredMode&&d.offered))?'selected':''}>Offered</option><option value="approved" ${d.decline!='Yes'&&(d.offeredMode=='approved'||(!d.offeredMode&&!d.offered&&d.approveAmt))?'selected':''}>Approved</option></select>${d.decline!='Yes'&&d.offered?`<br><span style="font-size:11px;font-weight:700">Offered:</span> <input type="number" inputmode="decimal" value="${d.offered}" onchange="offeredAmt(${d.i},this.value)" style="width:56px;margin-top:4px;padding:5px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent">`:''}${d.decline!='Yes'&&d.approveAmt?`<br><span style="font-size:11px;font-weight:700">Approved:</span> <input type="number" inputmode="decimal" value="${d.approveAmt}" onchange="approvedAmt(${d.i},this.value)" style="width:56px;margin-top:4px;padding:5px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent">`:''}</td><td>${money(d.approveAmt)}</td><td>${dday(d.approveDate)}</td><td>${yn(d.print,d.printCause)}</td><td>${yn(d.signature,d.signatureCause)}</td><td>${yn(d.upload,d.uploadCause)}</td><td>${yn(d.rocSubmit,d.rocSubmitCause)}</td><td>${yn(d.rocQuery)} ${d.rocNote||''}</td><td>${yn(d.complied)}</td><td>${d.disb=='Yes'?'ok':(d.disbCause||'')}</td><td>${dt(d.disbDate)}</td><td><button class="edit" onclick="edit(${d.i})">Edit</button> <button class="del" onclick="del(${d.i})">Delete</button></td></tr>`;
  let tot=k=>list.reduce((a,d)=>a+(+d[k]||0),0);
  let disbTot=list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0);
- body.innerHTML=((spill.length?'<tr class="spillhead"><td></td><td>Spill Over</td><td colspan="19"></td></tr>'+spill.map(d=>rowHtml(d,'')).join(''):'')
- +norm.map((d,n)=>rowHtml(d,n+1)).join()
+ body.innerHTML=((spill.length?spill.map((d,n)=>rowHtml(d,'',n==0?`<td rowspan="${spill.length}" style="vertical-align:middle;font-weight:800"><span style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap">Spill Over</span></td>`:'')).join(''):'')
+ +norm.map((d,n)=>rowHtml(d,n+1)).join('')
  +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td>Total</td><td></td><td>${tot('applied')}</td><td></td><td></td><td></td><td></td><td></td><td>${tot('offered')}</td><td>${tot('approveAmt')}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${disbTot}</td><td></td><td></td></tr>`:''))
  ||'<tr><td colspan="21">কোনো ফাইল নেই</td></tr>';
  let sum=k=>data.reduce((s,d)=>s+(+d[k]||0),0);
  let cs=[['all','মোট ফাইল',data.length],['applied','মোট Applied Amount (Lac)',lac(sum('applied'))],['offered','মোট Offered Amount (Lac)',lac(sum('offered'))],['approve','মোট Approved Amount (Lac)',lac(sum('approveAmt'))],['disb','Disbursement হয়েছে',data.filter(d=>d.disb=='Yes').length+' টি'],['query','Query আছে',data.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি']];
  cards.innerHTML=cs.map(x=>`<div class="card ${cardFilter==x[0]?'active':''}" onclick="cardClick('${x[0]}')"><b>${x[2]}</b><span>${x[1]}</span></div>`).join('');
 }
-function offeredChange(i,v){if(v=='decline'){data[i].decline='Yes';data[i].offered='';save();render()}
-else if(v=='approve'){let a=prompt('Offered Amount (Lac) লিখুন',data[i].offered||'');
+function offeredChange(i,v){if(v=='decline'){data[i].decline='Yes';data[i].offered='';data[i].approveAmt='';data[i].offeredMode='';save();render()}
+else if(v=='offered'||v=='approved'){let isOff=v=='offered';
+ let a=prompt((isOff?'Offered':'Approved')+' Amount (Lac) লিখুন',(isOff?data[i].offered:data[i].approveAmt)||'');
  if(a===null||a.trim()==''){render();return}
- data[i].decline='No';data[i].offered=a.trim();save();render()}}
+ data[i].decline='No';data[i].offeredMode=v;
+ if(isOff)data[i].offered=a.trim();else data[i].approveAmt=a.trim();
+ save();render()}}
 function offeredAmt(i,v){data[i].offered=v;data[i].decline='No';save();render()}
+function approvedAmt(i,v){data[i].approveAmt=v;data[i].decline='No';save();render()}
 function openForm(){editId=-1;form.reset();toggleAllCause();title.textContent='Add Proposal';modal.style.display='block'}
 function closeForm(){modal.style.display='none'}
 function edit(i){editId=i;title.textContent='Edit Proposal';form.reset();let d=data[i];for(let k in d)if(form[k])form[k].value=d[k];toggleAllCause();modal.style.display='block'}
@@ -374,7 +378,7 @@ async function makePdf(){
  let esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  let spill=list.filter(d=>d.spillOver=='Yes'),norm=list.filter(d=>d.spillOver!='Yes');
  let mkRow=(d,sl)=>({d:d,r:[sl,d.name,d.type,d.applied||'',roName(d.ro),dt(d.submission),dt(d.mis),y(d.crmQuery)+' '+(d.crmNote||''),dtm(d.crmVisit),d.decline=='Yes'?'Decline':(d.offered||''),d.approveAmt||'',dday(d.approveDate),y(d.print,d.printCause),y(d.signature,d.signatureCause),y(d.upload,d.uploadCause),y(d.rocSubmit,d.rocSubmitCause),y(d.rocQuery)+' '+(d.rocNote||''),y(d.complied),d.disb=='Yes'?'ok':(d.disbCause||''),dt(d.disbDate)]});
- let rows=[...(spill.length?[{head:1}]:[]),...spill.map(d=>mkRow(d,'')),...norm.map((d,n)=>mkRow(d,n+1))];
+ let rows=[...spill.map((d,n)=>{let o=mkRow(d,'');if(n==0)o.spillSpan=spill.length;else o.spillSkip=1;return o}),...norm.map((d,n)=>mkRow(d,n+1))];
  let tot=k=>list.reduce((a,d)=>a+(+d[k]||0),0);
  let disbTot=list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0);
  if(list.length)rows.push({total:1,r:[norm.length,'Total','',tot('applied'),'','','','','',tot('offered'),tot('approveAmt'),'','','','','','','',disbTot,'']});
@@ -384,7 +388,7 @@ async function makePdf(){
  +'<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr>'
  +cols.slice(0,-1).map(c=>'<th style="border:1px solid #000;background:#00B050;color:#000;padding:6px 3px">'+esc(c)+'</th>').join('')
  +'</tr></thead><tbody>'
- +(rows.length?rows.map(o=>o.head?'<tr><td style="border:1px solid #000;padding:6px 3px"></td><td colspan="19" style="border:1px solid #000;padding:6px 3px;font-weight:800">Spill Over</td></tr>':'<tr style="background:'+((o.d&&o.d.disb=='Yes')?'#FFFF00':'#fff')+';color:'+((o.d&&o.d.decline=='Yes')?'#FF0000':'#000')+'">'+o.r.map((c,j)=>'<td style="border:1px solid #000;padding:6px 3px;text-align:'+(j==1?'left':'center')+';font-weight:'+((j==1||o.total||(o.d&&o.d.decline=='Yes'))?'700':'400')+'">'+esc(c)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="20" style="border:1px solid #000;padding:8px;text-align:center">কোনো ফাইল নেই</td></tr>')
+ +(rows.length?rows.map(o=>'<tr style="background:'+((o.d&&o.d.disb=='Yes')?'#FFFF00':'#fff')+';color:'+((o.d&&o.d.decline=='Yes')?'#FF0000':'#000')+'">'+o.r.map((c,j)=>j==0&&o.spillSkip?'':'<td '+(j==0&&o.spillSpan?'rowspan="'+o.spillSpan+'" ':'')+'style="border:1px solid #000;padding:6px 3px;text-align:'+(j==1?'left':'center')+';vertical-align:middle;font-weight:'+((j==1||o.total||(o.d&&o.d.decline=='Yes'))?'700':'400')+'">'+(j==0&&o.spillSpan?'<span style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-weight:800">Spill Over</span>':esc(c))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="20" style="border:1px solid #000;padding:8px;text-align:center">কোনো ফাইল নেই</td></tr>')
  +'</tbody></table>';
  document.body.appendChild(wrap);
  let canvas=await html2canvas(wrap,{scale:2,backgroundColor:'#ffffff'});
