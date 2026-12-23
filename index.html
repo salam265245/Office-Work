@@ -33,12 +33,12 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 #fsSection header h1{margin:0;font-size:22px}
 #fsSection header p{margin:4px 0 0;font-size:13px}
 #fsSection .wrap{padding:10px}
-#fsSection .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#fsSection .card{background:#fff;border:2px solid transparent;border-radius:12px;padding:10px;text-align:center;box-shadow:0 1px 4px #0002;cursor:pointer;position:relative}
+#fsSection .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#fsSection .card{background:#fff;border:2px solid transparent;border-radius:10px;padding:7px 2px;text-align:center;box-shadow:0 1px 4px #0002;cursor:pointer;position:relative;min-width:0}
 #fsSection .card.active{border-color:#059669;background:#ecfdf5}
 #fsSection .card.active:after{content:'✓';position:absolute;top:4px;right:8px;color:#059669;font-weight:900}
-#fsSection .card b{display:block;font-size:16px;color:#065f46}
-#fsSection .card span{font-size:11px;color:#475569}
+#fsSection .card b{display:block;font-size:13px;color:#065f46;line-height:1.25;word-break:break-word}
+#fsSection .card span{font-size:10px;color:#475569;word-break:break-word}
 #fsSection input,#fsSection select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;margin:4px 0 10px;font-size:15px;background:#fff}
 #fsSection label{font-size:13px;font-weight:700}
 #fsSection button{border:0;border-radius:10px;padding:11px 14px;font-weight:800}
@@ -96,12 +96,12 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 <button onclick="openLifeInsurance()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🛡️<br>Life Insurance</button><button onclick="openProjection()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🎯<br>Projection</button><button onclick="openMis()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📊<br>MIS</button><button onclick="openScore()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏆<br>Score Card</button>
 </div></div>
 <div id="collectionSection" style="display:none;max-width:1100px;margin:0 auto;padding:14px">
-<h1 style="font-size:20px;font-weight:800;margin:10px 0;text-align:center">💰 Collection</h1>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><select id="colMonthSel" onchange="colMonthChange(this.value)" style="padding:10px;border:1px solid #E8E6DC;border-radius:12px;font-weight:800;background:#fff"></select><button onclick="colNewMonth()" style="padding:10px 16px;border:0;border-radius:999px;background:#065f46;color:#fff;font-weight:800">🗓️ নতুন মাস শুরু করুন</button></div>
+<div style="display:flex;gap:8px;flex-wrap:nowrap;align-items:center;margin-bottom:10px"><select id="colMonthSel" onchange="colMonthChange(this.value)" style="flex:1;min-width:0;padding:10px;border:1px solid #E8E6DC;border-radius:12px;font-weight:800;background:#fff"></select><button onclick="colNewMonth()" style="padding:10px 16px;border:0;border-radius:999px;background:#065f46;color:#fff;font-weight:800;white-space:nowrap">🗓️ নতুন মাস</button></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
 <input type="month" id="colMonth" style="display:none" onchange="renderCollection()" style="padding:10px;border:1px solid #E8E6DC;border-radius:12px;font-weight:700">
 <select id="colFilter" onchange="renderCollection()" style="flex:1;min-width:150px;padding:10px;border:1px solid #E8E6DC;border-radius:12px;font-weight:700"><option value="">সব Monitoring Name</option></select>
-<button onclick="openColForm()" style="padding:10px 16px;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800">➕ Add Customer</button><button onclick="document.getElementById('colOcrFile').click()" style="padding:10px 16px;border:0;border-radius:999px;background:#7c3aed;color:#fff;font-weight:800">📷 ছবি / PDF থেকে যোগ করুন</button><input type="file" id="colOcrFile" accept="image/*,application/pdf" style="display:none" onchange="colOcrImport(this)"><button onclick="colViewPdf()" style="padding:10px 16px;border:0;border-radius:999px;background:#d97706;color:#fff;font-weight:800">📄 View PDF</button>
+<button onclick="openColForm()" style="padding:10px 16px;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800;white-space:nowrap">➕ Add Customer</button></div>
+<div style="display:flex;gap:8px;flex-wrap:nowrap;margin-bottom:10px"><button onclick="document.getElementById('colOcrFile').click()" style="flex:1;min-width:0;padding:10px 8px;border:0;border-radius:999px;background:#7c3aed;color:#fff;font-weight:800;white-space:nowrap">📷 ছবি / PDF থেকে যোগ করুন</button><input type="file" id="colOcrFile" accept="image/*,application/pdf" style="display:none" onchange="colOcrImport(this)"><button onclick="colViewPdf()" style="padding:10px 16px;border:0;border-radius:999px;background:#d97706;color:#fff;font-weight:800;white-space:nowrap">📄 View PDF</button>
 </div>
 <div id="colSummary" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>
 <div style="overflow:auto;background:#fff;border-radius:14px;border:1px solid #E8E6DC"><table style="border-collapse:separate;border-spacing:0;min-width:1250px;width:100%;font-size:12px">
@@ -142,15 +142,14 @@ function saveProfile(){try{localStorage.setItem('fileStatusProfile',JSON.stringi
 loadProfileForm();
 </script>
 <div id="fsSection" style="display:none">
-<header><h1>📋 File Status</h1><p>ফাইল Submission থেকে Disbursement পর্যন্ত সব তথ্য</p></header>
 <div class="wrap"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin:0 0 8px"><select id="fsMonthSel" onchange="fsMonthChange(this.value)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #E8E6DC;border-radius:12px;font-weight:800;background:#fff"></select><button onclick="fsNewMonth()" style="width:100%;padding:10px 4px;border:0;border-radius:12px;background:#065f46;color:#fff;font-weight:800;font-size:14px">🗓️ নতুন মাস শুরু করুন</button></div>
 <style>#cards{gap:6px}#cards .card{padding:6px 2px;border-radius:10px}#cards .card b{font-size:14px}#cards .card span{display:block;font-size:10px;line-height:1.25}</style><div class="cards" id="cards"></div><div id="status"></div>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0"><button class="add" style="width:auto;margin:0;padding:9px 2px;font-size:13px;line-height:1.3" onclick="openForm()">➕ Add Proposal</button><button class="pdfbtn" style="width:auto;margin:0;padding:9px 2px;font-size:13px;line-height:1.3" onclick="viewPdf()">📄 View PDF</button><button class="pdfbtn" style="background:#7c3aed;width:auto;margin:0;padding:9px 2px;font-size:13px;line-height:1.3" onclick="document.getElementById('ocrFile').click()">📷 ছবি / PDF থেকে যোগ করুন</button></div><input type="file" id="ocrFile" accept="image/*,application/pdf" style="display:none" onchange="ocrImport(this)">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<select id="fRO" onchange="render()" style="margin:0"><option value="">সব RO</option><option>Abdus Salam</option><option>Robiul</option><option>Bhabotos</option><option>Kawsar</option></select>
-<button data-status="" onclick="setStatusFilter('')" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-weight:800;background:#059669;color:#fff">সব ফাইল</button>
-<button data-status="approved" onclick="setStatusFilter('approved')" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-weight:800;background:#fff">Approved</button>
-<button data-status="disb" onclick="setStatusFilter('disb')" style="padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-weight:800;background:#fff">Disbursement</button>
+<div style="display:grid;grid-template-columns:1.15fr .95fr 1fr 1.3fr;gap:6px">
+<select id="fRO" onchange="render()" style="margin:0;min-width:0;padding:11px 2px;font-size:13px"><option value="">সব RO</option><option>Abdus Salam</option><option>Robiul</option><option>Bhabotos</option><option>Kawsar</option></select>
+<button data-status="" onclick="setStatusFilter('')" style="padding:11px 1px;font-size:12px;letter-spacing:-.3px;white-space:nowrap;border:1px solid #cbd5e1;border-radius:9px;font-weight:800;background:#059669;color:#fff">সব ফাইল</button>
+<button data-status="approved" onclick="setStatusFilter('approved')" style="padding:11px 1px;font-size:12px;letter-spacing:-.3px;white-space:nowrap;border:1px solid #cbd5e1;border-radius:9px;font-weight:800;background:#fff">Approved</button>
+<button data-status="disb" onclick="setStatusFilter('disb')" style="padding:11px 1px;font-size:12px;letter-spacing:-.3px;white-space:nowrap;border:1px solid #cbd5e1;border-radius:9px;font-weight:800;background:#fff">Disbursement</button>
 </div>
 <div class="tbl"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
 <p style="font-size:12px;color:#64748b">💡 উপরের কার্ডে ক্লিক করলে সেই ফাইলগুলোই শুধু দেখাবে। আবার ক্লিক করলে সব ফাইল দেখাবে।</p></div>
@@ -183,8 +182,8 @@ function cardClick(k){cardFilter=(cardFilter==k?'':k);render()}
 let statusFilter='';
 function setStatusFilter(v){statusFilter=v;document.querySelectorAll('[data-status]').forEach(b=>{let on=b.getAttribute('data-status')==v;b.style.background=on?'#059669':'#fff';b.style.color=on?'#fff':'#000'});render()}
 function matchStatus(d){let v=statusFilter;if(v=='approved')return +d.approveAmt>0;if(v=='disb')return d.disb=='Yes';return true}
-function matchCard(d){if(!cardFilter||cardFilter=='all')return true;if(cardFilter=='applied')return +d.applied>0;if(cardFilter=='offered')return +d.offered>0;if(cardFilter=='approve')return +d.approveAmt>0;if(cardFilter=='disb')return d.disb=='Yes';if(cardFilter=='query')return d.crmQuery=='Yes'||d.rocQuery=='Yes';return true}
-const labels={all:'সব ফাইল দেখাচ্ছে',applied:'Applied Amt আছে এমন ফাইল দেখাচ্ছে',offered:'Offered Amt আছে এমন ফাইল দেখাচ্ছে',approve:'Approve হয়েছে এমন ফাইল দেখাচ্ছে',disb:'Disbursement এমন ফাইল দেখাচ্ছে',query:'Query এমন ফাইল দেখাচ্ছে'};
+function matchCard(d){if(!cardFilter||cardFilter=='all')return true;if(cardFilter=='applied')return +d.applied>0;if(cardFilter=='offered')return +d.offered>0;if(cardFilter=='approve')return +d.approveAmt>0;if(cardFilter=='disb')return d.disb=='Yes';if(cardFilter=='query')return d.crmQuery=='Yes'||d.rocQuery=='Yes';if(cardFilter=='decline')return d.decline=='Yes';return true}
+const labels={all:'সব ফাইল দেখাচ্ছে',applied:'Applied Amt আছে এমন ফাইল দেখাচ্ছে',offered:'Offered Amt আছে এমন ফাইল দেখাচ্ছে',approve:'Approve হয়েছে এমন ফাইল দেখাচ্ছে',disb:'Disbursement এমন ফাইল দেখাচ্ছে',query:'Query এমন ফাইল দেখাচ্ছে',decline:'Decline এমন ফাইল দেখাচ্ছে'};
 function render(){
  let qv='',list=data.map((d,i)=>({...d,i})).filter(d=>matchCard(d)&&matchStatus(d)&&d.name.toLowerCase().includes(qv)&&(!fRO.value||d.ro==fRO.value));
  status.textContent=cardFilter?('✓ '+labels[cardFilter]+' ('+list.length+' টি) — সব দেখতে কার্ডে আবার ক্লিক করুন'):'';
@@ -197,7 +196,7 @@ function render(){
  +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${tot('applied')}</td><td></td><td></td><td></td><td></td><td></td><td>${tot('offered')}</td><td>${tot('approveAmt')}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${disbTot}</td><td></td><td></td></tr>`:''))
  ||'<tr><td colspan="21">কোনো ফাইল নেই</td></tr>';
  let cardList=data.filter(d=>matchStatus(d)&&(!fRO.value||d.ro==fRO.value));let sum=k=>cardList.reduce((s,d)=>s+(+d[k]||0),0);let disbList=cardList.filter(d=>d.disb=='Yes');let disbSum=disbList.reduce((s,d)=>s+(+d.approveAmt||0),0);
- let cs=[['all','মোট ফাইল',cardList.length],['applied','Applied',lac(sum('applied'))],['offered','Offered',lac(sum('offered'))],['approve','Approved',lac(sum('approveAmt'))],['disb','Disbursement',lac(disbSum)+' ('+disbList.length+' টি)'],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি']];
+ let cs=[['all','মোট ফাইল',cardList.length],['applied','Applied',lac(sum('applied'))],['offered','Offered',lac(sum('offered'))],['approve','Approved',lac(sum('approveAmt'))],['disb','Disbursement',lac(disbSum)+' ('+disbList.length+' টি)'],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি'],['decline','Decline',cardList.filter(d=>d.decline=='Yes').length+' টি']];
  cards.innerHTML=cs.map(x=>`<div class="card ${cardFilter==x[0]?'active':''}" onclick="cardClick('${x[0]}')"><b>${x[2]}</b><span>${x[1]}</span></div>`).join('');
 }
 function numPrompt(label,cur,cb){
@@ -635,7 +634,7 @@ function scoreDraw(){
  document.getElementById('scoreBtns').innerHTML=SCORE_OFFICERS.map(function(o){
   var cnt=o[3]&&idx>=0?body.filter(function(r){return o[3].test(String(r[idx]||''))}).length:body.length;
   var on=scoreOfficer===o[0];
-  return '<button type="button" onclick="scoreOfficer=\''+o[0]+'\';scoreDraw()" style="flex:'+o[2]+';min-width:0;padding:10px 2px;border:1px solid '+(on?'#059669':'#E8E6DC')+';border-radius:999px;background:'+(on?'#059669':'#fff')+';color:'+(on?'#fff':'#000')+';font-weight:800;font-size:12px;white-space:nowrap">'+o[1]+' ('+cnt+')</button>';
+  return '<button type="button" onclick="scoreOfficer=\''+o[0]+'\';scoreDraw()" style="flex:'+o[2]+';min-width:0;padding:10px 2px;border:1px solid '+(on?'#059669':'#E8E6DC')+';border-radius:999px;background:'+(on?'#059669':'#fff')+';color:'+(on?'#fff':'#000')+';font-weight:800;font-size:12px;white-space:nowrap">'+o[1]+'</button>';
  }).join('');
  var sel=SCORE_OFFICERS.filter(function(o){return o[0]===scoreOfficer})[0];
  var show=(sel&&sel[3]&&idx>=0)?body.filter(function(r){return sel[3].test(String(r[idx]||''))}):body;
@@ -3530,7 +3529,7 @@ function owStartSync(){
  function persistCol(){col.months[col.sel]=colData;localStorage.setItem('colMonthsV1',JSON.stringify(col));localStorage.setItem('collectionV1',JSON.stringify(colData))}
  function fill(selId,store){var el=document.getElementById(selId);if(!el)return;
   el.innerHTML=Object.keys(store.months).sort().reverse().map(function(m){
-   return '<option value="'+m+'"'+(m===store.sel?' selected':'')+'>🗓️ '+label(m)+'</option>'}).join('');}
+   var p=m.split('-'),t=selId==='colMonthSel'?MN[+p[1]-1].slice(0,3)+' '+p[0].slice(2):label(m);return '<option value="'+m+'"'+(m===store.sel?' selected':'')+'>🗓️ '+t+'</option>'}).join('');}
  function applyFs(){data=fs.months[fs.sel]||[];fill('fsMonthSel',fs);try{render()}catch(e){}}
  function applyCol(){colData=col.months[col.sel]||[];
   var cm=document.getElementById('colMonth');if(cm)cm.value=col.sel;
