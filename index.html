@@ -137,7 +137,7 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 </div>
 </div>
 <script>
-function loadProfileForm(){try{var d=JSON.parse(localStorage.getItem('fileStatusProfile')||'null');if(!d)return;pfName.value=(d.name&&d.name!=='Md. Abdus Salam')?d.name:'';pfDesignation.value=(d.designation&&d.designation!=='ARM & Unit in - charge')?d.designation:'';pfAddress.value=(d.address&&d.address!=='Bhandaria SME Unit')?d.address:'';pfMobile.value=(d.mobile&&d.mobile!=='01313796480')?d.mobile:'';}catch(e){}}
+function loadProfileForm(){try{var d=JSON.parse(localStorage.getItem('fileStatusProfile')||'null');if(!d)return;pfName.value=d.name||'';pfDesignation.value=d.designation||'';pfAddress.value=d.address||'';pfMobile.value=d.mobile||'';}catch(e){}}
 function saveProfile(){try{localStorage.setItem('fileStatusProfile',JSON.stringify({name:pfName.value,designation:pfDesignation.value,address:pfAddress.value,mobile:pfMobile.value}));alert('Save হয়েছে');}catch(e){alert('Save হয়নি');}}
 loadProfileForm();
 </script>
@@ -481,11 +481,8 @@ render();
 <div id="misSection" style="display:none;max-width:1100px;margin:0 auto;padding:14px">
 <div style="display:flex;align-items:center;gap:10px;margin:4px 0 10px">
 <button onclick="showSection('home')" style="background:#E8F5E9;color:#1B5E20;border:1px solid #C8E6C9;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;white-space:nowrap">← Go Back</button>
-<h1 style="font-size:20px;font-weight:800;margin:0">📊 MIS</h1></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-<button onclick="document.getElementById('misFile').click()" style="padding:11px 16px;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800">📤 Excel ফাইল আপলোড করুন</button>
-<input type="file" id="misFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="misUpload(this)">
-</div>
+<button onclick="document.getElementById('misFile').click()" style="flex:1;min-width:0;padding:11px 8px;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800;white-space:nowrap">📤 Excel ফাইল আপলোড করুন</button>
+<input type="file" id="misFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="misUpload(this)"></div>
 <div id="misList" style="margin-bottom:10px"></div>
 <div id="misInfo" style="font-size:14px;font-weight:700;color:#8B7355;margin-bottom:10px"></div>
 <div id="misSheets" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
@@ -562,11 +559,8 @@ function misDraw(){
 <div id="scoreSection" style="display:none;max-width:1100px;margin:0 auto;padding:14px">
 <div style="display:flex;align-items:center;gap:10px;margin:4px 0 10px">
 <button onclick="showSection('home')" style="background:#E8F5E9;color:#1B5E20;border:1px solid #C8E6C9;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;white-space:nowrap">← Go Back</button>
-<h1 style="font-size:20px;font-weight:800;margin:0">🏆 Score Card</h1></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-<button onclick="document.getElementById('scoreFile').click()" style="padding:11px 16px;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800">📤 Excel ফাইল আপলোড করুন</button>
-<input type="file" id="scoreFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="scoreUpload(this)">
-</div>
+<button onclick="document.getElementById('scoreFile').click()" style="flex:1;min-width:0;padding:11px 8px;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800;white-space:nowrap">📤 Excel ফাইল আপলোড করুন</button>
+<input type="file" id="scoreFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="scoreUpload(this)"></div>
 <div id="scoreList" style="margin-bottom:10px"></div>
 <div id="scoreInfo" style="font-size:14px;font-weight:700;color:#8B7355;margin-bottom:10px"></div>
 <div id="scoreBtns" style="display:flex;gap:4px;flex-wrap:nowrap;width:100%;margin-bottom:10px"></div>
