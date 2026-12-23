@@ -2756,6 +2756,8 @@ function colFmt(v){return colNum(v).toLocaleString('en-IN')}
 function colLac(v){return (v/100000).toFixed(2).replace(/\.?0+$/,'')+' Lac'}
 function colDate(v){if(!v)return'';let p=v.split('-');return p.length==3?(+p[2])+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+'-'+p[0].slice(2):v}
 function colLac2(v){let x=v/100000;return (Number.isInteger(x)?x:x.toFixed(2))+' Lac'}
+function setColCollection(i,v){colData[i].collection=v.trim();colSave();renderCollection()}
+function setColPar(i,v){colData[i].par=v;colSave();renderCollection()}
 function renderCollection(){
  colData.forEach(d=>{if(d.monitoring)d.monitoring=normMon(d.monitoring)});
  let f=document.getElementById('colFilter'),cur=f.value;
@@ -2771,12 +2773,12 @@ function renderCollection(){
   return '<tr><td style="'+td+';text-align:center">'+(n+1)+'</td>'
   +'<td style="'+td+';white-space:nowrap">'+esc(d.linkAc)+'</td><td style="'+td+';white-space:nowrap">'+esc(d.loanAc)+'</td>'
   +'<td style="'+td+';white-space:normal;word-break:break-word;width:170px;min-width:170px;max-width:170px;position:sticky;left:0;z-index:3">'+esc(d.accountName)+'</td>'
-  +'<td style="'+td+';text-align:center">'+esc(d.collection||'')+'</td>'
+  +'<td style="'+td+';text-align:center"><input type="text" value="'+esc(d.collection||'')+'" placeholder="ok / 24" onchange="setColCollection('+x.i+',this.value)" style="width:64px;padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent;color:inherit"></td>'
   +'<td style="'+td+';white-space:nowrap">'+esc(d.monitoring)+'</td>'
   +'<td style="'+td+';text-align:right">'+colFmt(d.disburseAmt)+'</td><td style="'+td+';white-space:nowrap;text-align:center">'+colDate(d.disburseDate)+'</td>'
   +'<td style="'+td+';text-align:right">'+colFmt(d.installment)+'</td><td style="'+td+';text-align:center">'+esc(d.tenure)+'</td><td style="'+td+';text-align:center">'+esc(d.days)+'</td>'
   +'<td style="'+td+';text-align:right">'+colFmt(d.overdue)+'</td>'
-  +'<td style="'+td+';text-align:right">'+colFmt(d.outstanding)+'</td><td style="'+td+';text-align:center">'+esc(d.repayment||'')+'</td><td style="'+td+';white-space:nowrap;text-align:center">'+colDate(d.expiryDate)+'</td><td style="'+td+';text-align:center;font-weight:800">'+(d.par=='Yes'?'yes':'')+'</td>'
+  +'<td style="'+td+';text-align:right">'+colFmt(d.outstanding)+'</td><td style="'+td+';text-align:center">'+esc(d.repayment||'')+'</td><td style="'+td+';white-space:nowrap;text-align:center">'+colDate(d.expiryDate)+'</td><td style="'+td+';text-align:center;font-weight:800"><select onchange="setColPar('+x.i+',this.value)" style="padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;font-weight:800;background:transparent;color:inherit;width:70px"><option value="Yes" '+(d.par=='Yes'?'selected':'')+'>Yes</option><option value="No" '+(d.par!='Yes'?'selected':'')+'>No</option></select></td>'
   +'<td style="border:1px solid #000;padding:6px;text-align:center;background:'+(ok?'#FFFF00':'#fff')+'"><input type="checkbox" '+(paid?'checked':'')+' onchange="toggleColPaid('+x.i+',this.checked)" style="width:22px;height:22px"></td>'
   +'<td style="border:1px solid #000;padding:6px;white-space:nowrap;background:'+(ok?'#FFFF00':'#fff')+'"><button onclick="openColForm('+x.i+')" style="border:0;background:#E3F0FB;border-radius:8px;padding:5px 8px">✏️</button> <button onclick="delCol('+x.i+')" style="border:0;background:#fee2e2;border-radius:8px;padding:5px 8px">🗑️</button></td></tr>'}).join('')
   ||'<tr><td colspan="18" style="padding:18px;text-align:center;color:#64748b">কোনো কাস্টমার নেই। ➕ Add Customer দিয়ে যোগ করুন।</td></tr>';
