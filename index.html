@@ -93,7 +93,7 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 <button onclick="openFromHome('daily')" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🗓️<br>Daily Routine</button>
 <button onclick="openFromHome('market')" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏪<br>Market Survey</button>
 <button onclick="openEmiCalc()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏦<br>EMI Calculator</button>
-<button onclick="openLifeInsurance()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🛡️<br>Life Insurance</button><button onclick="openProjection()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🎯<br>Projection</button>
+<button onclick="openLifeInsurance()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🛡️<br>Life Insurance</button><button onclick="openProjection()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🎯<br>Projection</button><button onclick="openMis()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📊<br>MIS</button>
 </div></div>
 <div id="collectionSection" style="display:none;max-width:1100px;margin:0 auto;padding:14px">
 <h1 style="font-size:20px;font-weight:800;margin:10px 0;text-align:center">💰 Collection</h1>
@@ -109,7 +109,7 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 <div id="colModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;overflow:auto;padding:16px">
 <div style="background:#fff;border-radius:20px;padding:16px;max-width:480px;margin:10px auto">
 <div style="font-weight:800;font-size:16px" id="colFormTitle">Add Customer</div>
-<form id="colForm"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Link A/C No</label><input name="linkAc" type="text" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Loan A/C No</label><input name="loanAc" type="text" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Account Name</label><input name="accountName" type="text" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Collection</label><input name="collection" type="text" placeholder="ok / No / তারিখ যেমন 24" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Monitoring Name</label><input name="monitoring" type="text" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Disburse Amount</label><input name="disburseAmt" type="number" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Disburse Date</label><input name="disburseDate" type="date" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Installment Size</label><input name="installment" type="number" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Tenure</label><input name="tenure" type="number" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Days</label><input name="days" type="number" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Overdue</label><input name="overdue" type="number" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Outstanding Amt</label><input name="outstanding" type="number" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Loan Expiry Date</label><input name="expiryDate" type="date" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Already Moved to PAR</label><select name="par" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px;background:#fff"><option>No</option><option>Yes</option></select>
+<form id="colForm"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Link A/C No</label><input name="linkAc" type="text" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Loan A/C No</label><input name="loanAc" type="text" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Account Name</label><input name="accountName" type="text" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Projection Date</label><input name="projectionDate" type="number" inputmode="numeric" placeholder="শুধু সংখ্যা, যেমন 24" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Collection</label><input name="collection" type="text" placeholder="ok / No / তারিখ যেমন 24" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Monitoring Name</label><input name="monitoring" type="text" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Disburse Amount</label><input name="disburseAmt" type="number" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Disburse Date</label><input name="disburseDate" type="date" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Installment Size</label><input name="installment" type="number" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Tenure</label><input name="tenure" type="number" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Days</label><input name="days" type="number" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Overdue</label><input name="overdue" type="number" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Outstanding Amt</label><input name="outstanding" type="number" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Loan Expiry Date</label><input name="expiryDate" type="date" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px"><label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Already Moved to PAR</label><select name="par" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #E8E6DC;border-radius:12px;background:#fff"><option>No</option><option>Yes</option></select>
 <button style="width:100%;padding:13px 0;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800;margin-top:16px">✅ Save করুন</button>
 <button type="button" onclick="document.getElementById('colModal').style.display='none'" style="width:100%;padding:11px 0;border:1px solid #E8E6DC;border-radius:999px;background:#fff;font-weight:800;margin-top:8px">✖ বাতিল</button>
 </form></div></div>
@@ -126,7 +126,7 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 <input id="pfMobile" style="width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #E8E6DC;border-radius:16px;font-size:15px;background:#fff" placeholder="01313796480">
 <button onclick="saveProfile()" style="width:100%;margin-top:18px;padding:14px 0;border:0;border-radius:999px;background:#E3F0FB;font-weight:800;font-size:15px">Save</button>
 <div id="owUserInfo" style="text-align:center;font-size:13px;color:#8B7355;font-weight:700;margin-top:14px"></div>
-<button onclick="owLogout()" style="width:100%;margin-top:8px;padding:12px 0;border:1px solid #FECACA;border-radius:999px;background:#FEF2F2;color:#dc2626;font-weight:800;font-size:14px">🚪 Logout</button>
+<button onclick="owShowLogin(true)" style="width:100%;margin-top:8px;padding:12px 0;border:0;border-radius:999px;background:#E3F0FA;font-weight:800;font-size:14px">🔐 Login / Sign Up (Sync-এর জন্য)</button> <button onclick="owLogout()" style="width:100%;margin-top:8px;padding:12px 0;border:1px solid #FECACA;border-radius:999px;background:#FEF2F2;color:#dc2626;font-weight:800;font-size:14px">🚪 Logout</button>
 </div>
 <div style="background:#fff;border:1px solid #F3E8D3;border-radius:24px;padding:18px;margin-top:14px;font-size:15px;line-height:2">
 <div style="font-weight:800;font-size:17px">💻&nbsp; Developer</div>
@@ -446,7 +446,7 @@ render();
 <h1 style="font-size:20px;font-weight:800;margin:0">🎯 Projection</h1>
 </div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-<select id="projFilter" onchange="renderProjection()" style="flex:1;min-width:150px;padding:10px;border:1px solid #E8E6DC;border-radius:12px;font-weight:700;background:#fff"><option value="">সব Officer</option><option>Abdus Salam</option><option>Robiul</option><option>Bhabotos</option><option>Kawsar</option></select>
+<div id="projOfficerBtns" style="display:flex;gap:4px;flex-wrap:nowrap;width:100%"><button type="button" data-officer="" onclick="projOfficerBtn('')" style="flex:1.15;min-width:0;padding:10px 2px;border:1px solid #E8E6DC;border-radius:999px;background:#fff;font-weight:800;font-size:12px;white-space:nowrap">সব Officer</button><button type="button" data-officer="Abdus Salam" onclick="projOfficerBtn('Abdus Salam')" style="flex:1.6;min-width:0;padding:10px 2px;border:1px solid #E8E6DC;border-radius:999px;background:#fff;font-weight:800;font-size:12px;white-space:nowrap">Abdus Salam</button><button type="button" data-officer="Robiul" onclick="projOfficerBtn('Robiul')" style="flex:0.75;min-width:0;padding:10px 2px;border:1px solid #E8E6DC;border-radius:999px;background:#fff;font-weight:800;font-size:12px;white-space:nowrap">Robiul</button><button type="button" data-officer="Bhabotos" onclick="projOfficerBtn('Bhabotos')" style="flex:1;min-width:0;padding:10px 2px;border:1px solid #E8E6DC;border-radius:999px;background:#fff;font-weight:800;font-size:12px;white-space:nowrap">Bhabotos</button><button type="button" data-officer="Kawsar" onclick="projOfficerBtn('Kawsar')" style="flex:0.85;min-width:0;padding:10px 2px;border:1px solid #E8E6DC;border-radius:999px;background:#fff;font-weight:800;font-size:12px;white-space:nowrap">Kawsar</button></div><select id="projFilter" onchange="renderProjection()" style="display:none"><option value="">সব Officer</option><option>Abdus Salam</option><option>Robiul</option><option>Bhabotos</option><option>Kawsar</option></select>
 <button onclick="openProjForm()" style="padding:10px 16px;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800">➕ Add Projection</button>
 <button onclick="projViewPdf()" style="padding:10px 16px;border:0;border-radius:999px;background:#d97706;color:#fff;font-weight:800">📄 View PDF</button>
 </div>
@@ -457,16 +457,16 @@ render();
 <div style="font-weight:800;font-size:16px" id="projFormTitle">Add Projection</div>
 <form id="projForm">
 <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Officer Name</label>
-<select name="officer" style="width:100%;padding:11px;border:1px solid #E8E6DC;border-radius:12px;background:#fff"><option>Abdus Salam</option><option>Robiul</option><option>Bhabotos</option><option>Kawsar</option></select>
+<select name="officer" id="projOfficer" onchange="projTypeChange()" style="width:100%;padding:11px;border:1px solid #E8E6DC;border-radius:12px;background:#fff"><option>Abdus Salam</option><option>Robiul</option><option>Bhabotos</option><option>Kawsar</option></select>
 <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Projection Date</label>
 <input name="date" type="date" style="width:100%;padding:11px;border:1px solid #E8E6DC;border-radius:12px">
 <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Type</label>
-<select name="type" id="projType" onchange="projTypeChange()" style="width:100%;padding:11px;border:1px solid #E8E6DC;border-radius:12px;background:#fff"><option>File</option><option>Collection</option></select>
+<select name="type" id="projType" onchange="projTypeChange()" style="width:100%;padding:11px;border:1px solid #E8E6DC;border-radius:12px;background:#fff"><option>Submission</option><option>Disbursement</option><option>Zero Collection</option><option>X Collection</option><option>PAR Collection</option></select>
 <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px" id="projNameLabel">Proposal Name</label>
 <select name="nameSel" id="projNameSel" onchange="projNameChange()" style="width:100%;padding:11px;border:1px solid #E8E6DC;border-radius:12px;background:#fff"></select>
 <input name="nameManual" id="projNameManual" type="text" placeholder="নিজে লিখুন" style="display:none;width:100%;margin-top:8px;padding:11px;border:1px solid #E8E6DC;border-radius:12px">
 <div id="projAmountWrap">
-<label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Amount (Lac)</label>
+<label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px" id="projAmountLabel">Amount (Lac)</label>
 <input name="amount" type="number" step="any" placeholder="যেমন: 15 = 15 Lac" style="width:100%;padding:11px;border:1px solid #E8E6DC;border-radius:12px">
 </div>
 <label style="display:block;font-size:13px;font-weight:700;margin:10px 0 4px">Status</label>
@@ -478,6 +478,73 @@ render();
 </form>
 </div></div>
 </div>
+
+<div id="misSection" style="display:none;max-width:1100px;margin:0 auto;padding:14px">
+<div style="display:flex;align-items:center;gap:10px;margin:4px 0 10px">
+<button onclick="showSection('home')" style="background:#E8F5E9;color:#1B5E20;border:1px solid #C8E6C9;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;white-space:nowrap">← Go Back</button>
+<h1 style="font-size:20px;font-weight:800;margin:0">📊 MIS</h1></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<button onclick="document.getElementById('misFile').click()" style="padding:11px 16px;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800">📤 Excel ফাইল আপলোড করুন</button>
+<input type="file" id="misFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="misUpload(this)">
+</div>
+<div id="misInfo" style="font-size:14px;font-weight:700;color:#8B7355;margin-bottom:10px"></div>
+<div id="misSheets" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+<div id="misTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div>
+</div>
+<script>
+var misWb=null,misSheet='';
+function misSaved(){try{return JSON.parse(localStorage.getItem('misExcelV1')||'null')}catch(e){return null}}
+function openMis(){['homeSection','rmSection','emiSection','lifeSection','fsSection','collectionSection','profileSection','projSection'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});document.getElementById('misSection').style.display='block';renderMis();window.scrollTo(0,0)}
+function misEsc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function misUpload(inp){
+ var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+ var old=misSaved();
+ if(old&&!confirm('আগের ফাইল "'+old.name+'" মুছে গিয়ে নতুন ফাইল "'+f.name+'" থাকবে। ঠিক আছে?'))return;
+ if(f.size>900000&&!confirm('ফাইলটা বড় ('+Math.round(f.size/1024)+' KB), Sync নাও হতে পারে। তবু আপলোড করবেন?'))return;
+ var r=new FileReader();
+ r.onload=function(){
+  try{
+   var b64=String(r.result).split(',')[1]||'';
+   localStorage.setItem('misExcelV1',JSON.stringify({name:f.name,date:new Date().toISOString().slice(0,10),data:b64}));
+   misWb=null;misSheet='';renderMis();alert('Excel ফাইল আপলোড হয়েছে');
+  }catch(e){alert('ফাইলটা রাখা যায়নি, ফাইল বেশি বড় হতে পারে')}
+ };
+ r.readAsDataURL(f);
+}
+function renderMis(){
+ var info=document.getElementById('misInfo');if(!info)return;
+ var d=misSaved();
+ if(!d){info.textContent='কোনো Excel ফাইল আপলোড করা নেই';document.getElementById('misSheets').innerHTML='';document.getElementById('misTableWrap').innerHTML='';return}
+ info.innerHTML='📄 '+misEsc(d.name)+' &nbsp;•&nbsp; আপলোড: '+misEsc(d.date);
+ if(misWb){misDraw();return}
+ info.innerHTML+=' &nbsp;•&nbsp; খুলছে...';
+ __loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').then(function(){
+  var bin=atob(d.data),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  misWb=XLSX.read(bytes,{type:'array'});
+  if(!misSheet||misWb.SheetNames.indexOf(misSheet)<0)misSheet=misWb.SheetNames[0];
+  renderMis();
+ }).catch(function(){info.innerHTML='📄 '+misEsc(d.name)+'<br><span style="color:#dc2626">Excel খুলতে প্রথমবার ইন্টারনেট লাগবে, ইন্টারনেট চালু করে আবার MIS-এ ঢুকুন</span>'});
+}
+function misDraw(){
+ var d=misSaved();if(!d||!misWb)return;
+ document.getElementById('misInfo').innerHTML='📄 '+misEsc(d.name)+' &nbsp;•&nbsp; আপলোড: '+misEsc(d.date);
+ document.getElementById('misSheets').innerHTML=misWb.SheetNames.map(function(n){
+  var on=n===misSheet;
+  return '<button onclick="misSheet=\''+n.replace(/'/g,"\\'")+'\';misDraw()" style="padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;border:1px solid '+(on?'#059669':'#E8E6DC')+';background:'+(on?'#059669':'#fff')+';color:'+(on?'#fff':'#000')+'">'+misEsc(n)+'</button>';
+ }).join('');
+ var rows=XLSX.utils.sheet_to_json(misWb.Sheets[misSheet],{header:1,raw:false,defval:''});
+ var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
+ rows.forEach(function(row,ri){
+  html+='<tr>'+row.map(function(c){
+   var st='border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;';
+   if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
+   return '<td style="'+st+'">'+misEsc(c)+'</td>';
+  }).join('')+'</tr>';
+ });
+ document.getElementById('misTableWrap').innerHTML=html+'</table>';
+}
+</script>
 <div id="rmSection" style="display:none;max-width:640px;margin:0 auto;padding:14px"><div id="routineRoot"></div></div>
 <div id="emiSection" style="display:none;max-width:640px;margin:0 auto;padding:14px"></div>
 <div id="lifeSection" style="display:none;max-width:640px;margin:0 auto;padding:14px">
@@ -2428,7 +2495,7 @@ function showSection(sec){
  document.getElementById('rmSection').style.display='none';
  document.getElementById('emiSection').style.display='none';
  document.getElementById('lifeSection').style.display='none';
- var _pj=document.getElementById('projSection');if(_pj)_pj.style.display='none';
+ var _pj=document.getElementById('projSection');if(_pj)_pj.style.display='none';var _ms=document.getElementById('misSection');if(_ms)_ms.style.display='none';
  [['navHome','home'],['navFs','fs'],['navCollection','collection'],['navProfile','profile']].forEach(function(x){document.getElementById(x[0]).style.color=x[1]===sec?'#065f46':'#64748b';});
  window.scrollTo(0,0);
 }
@@ -2748,7 +2815,7 @@ function renderEmi(){document.getElementById('emiSection').innerHTML=renderEmiCa
 
 <script>
 let colData=JSON.parse(localStorage.getItem('collectionV1')||'[]'),colEdit=-1;
-let colCols=['SL No','Link A/C No','Loan A/C No','Account Name','Collection','Monitoring Name','Disburse Amount','Disburse Date','Installment Size','Tenure','Days','Overdue','Outstanding Amt','Repayment','Loan Expiry Date','Already Moved To PAR','আদায় ✓','Action'];
+let colCols=['SL No','Link A/C No','Loan A/C No','Account Name','Projection Date','Collection','Monitoring Name','Disburse Amount','Disburse Date','Installment Size','Tenure','Days','Overdue','Outstanding Amt','Repayment','Loan Expiry Date','Already Moved To PAR','আদায় ✓','Action'];
 document.getElementById('colMonth').value=new Date().toISOString().slice(0,7);
 function colSave(){localStorage.setItem('collectionV1',JSON.stringify(colData))}
 function colNum(v){return Number(String(v||'').replace(/,/g,''))||0}
@@ -2756,6 +2823,7 @@ function colFmt(v){return colNum(v).toLocaleString('en-IN')}
 function colLac(v){return (v/100000).toFixed(2).replace(/\.?0+$/,'')+' Lac'}
 function colDate(v){if(!v)return'';let p=v.split('-');return p.length==3?(+p[2])+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+'-'+p[0].slice(2):v}
 function colLac2(v){let x=v/100000;return (Number.isInteger(x)?x:x.toFixed(2))+' Lac'}
+function setColProjDate(i,v){colData[i].projectionDate=v;colSave();renderCollection()}
 function setColCollection(i,v){colData[i].collection=v.trim();colSave();renderCollection()}
 function setColPar(i,v){colData[i].par=v;colSave();renderCollection()}
 function renderCollection(){
@@ -2773,6 +2841,7 @@ function renderCollection(){
   return '<tr><td style="'+td+';text-align:center">'+(n+1)+'</td>'
   +'<td style="'+td+';white-space:nowrap">'+esc(d.linkAc)+'</td><td style="'+td+';white-space:nowrap">'+esc(d.loanAc)+'</td>'
   +'<td style="'+td+';white-space:normal;word-break:break-word;width:170px;min-width:170px;max-width:170px;position:sticky;left:0;z-index:3">'+esc(d.accountName)+'</td>'
+  +'<td style="'+td+';text-align:center"><input type="number" inputmode="numeric" value="'+esc(d.projectionDate||'')+'" onchange="setColProjDate('+x.i+',this.value)" style="width:56px;padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent;color:inherit"></td>'
   +'<td style="'+td+';text-align:center"><input type="text" value="'+esc(d.collection||'')+'" placeholder="ok / 24" onchange="setColCollection('+x.i+',this.value)" style="width:64px;padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent;color:inherit"></td>'
   +'<td style="'+td+';white-space:nowrap">'+esc(d.monitoring)+'</td>'
   +'<td style="'+td+';text-align:right">'+colFmt(d.disburseAmt)+'</td><td style="'+td+';white-space:nowrap;text-align:center">'+colDate(d.disburseDate)+'</td>'
@@ -2781,13 +2850,13 @@ function renderCollection(){
   +'<td style="'+td+';text-align:right">'+colFmt(d.outstanding)+'</td><td style="'+td+';text-align:center">'+esc(d.repayment||'')+'</td><td style="'+td+';white-space:nowrap;text-align:center">'+colDate(d.expiryDate)+'</td><td style="'+td+';text-align:center;font-weight:800"><select onchange="setColPar('+x.i+',this.value)" style="padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;font-weight:800;background:transparent;color:inherit;width:70px"><option value="Yes" '+(d.par=='Yes'?'selected':'')+'>Yes</option><option value="No" '+(d.par!='Yes'?'selected':'')+'>No</option></select></td>'
   +'<td style="border:1px solid #000;padding:6px;text-align:center;background:'+(ok?'#FFFF00':'#fff')+'"><input type="checkbox" '+(paid?'checked':'')+' onchange="toggleColPaid('+x.i+',this.checked)" style="width:22px;height:22px"></td>'
   +'<td style="border:1px solid #000;padding:6px;white-space:nowrap;background:'+(ok?'#FFFF00':'#fff')+'"><button onclick="openColForm('+x.i+')" style="border:0;background:#E3F0FB;border-radius:8px;padding:5px 8px">✏️</button> <button onclick="delCol('+x.i+')" style="border:0;background:#fee2e2;border-radius:8px;padding:5px 8px">🗑️</button></td></tr>'}).join('')
-  ||'<tr><td colspan="18" style="padding:18px;text-align:center;color:#64748b">কোনো কাস্টমার নেই। ➕ Add Customer দিয়ে যোগ করুন।</td></tr>';
+  ||'<tr><td colspan="19" style="padding:18px;text-align:center;color:#64748b">কোনো কাস্টমার নেই। ➕ Add Customer দিয়ে যোগ করুন।</td></tr>';
  let totOver=list.reduce((a,x)=>a+colNum(x.d.overdue),0),totOut=list.reduce((a,x)=>a+colNum(x.d.outstanding),0);
  let paidList=list.filter(x=>x.d.paid&&x.d.paid[month]),paidAmt=paidList.reduce((a,x)=>a+colNum(x.d.installment),0);
  let totInst=list.reduce((a,x)=>a+colNum(x.d.installment),0);
  let parList=list.filter(x=>x.d.par=='Yes'),parOut=parList.reduce((a,x)=>a+colNum(x.d.outstanding),0);
  let fc='border:1px solid #000;padding:7px;font-weight:800';
- document.getElementById('colFoot').innerHTML=list.length?'<tr><td colspan="8" style="'+fc+'"></td><td style="'+fc+';text-align:right">'+colLac2(totInst)+'</td><td colspan="3" style="'+fc+'"></td><td style="'+fc+';text-align:right">'+colLac2(totOut)+'</td><td colspan="5" style="'+fc+'"></td></tr>':'';
+ document.getElementById('colFoot').innerHTML=list.length?'<tr><td colspan="9" style="'+fc+'"></td><td style="'+fc+';text-align:right">'+colLac2(totInst)+'</td><td colspan="3" style="'+fc+'"></td><td style="'+fc+';text-align:right">'+colLac2(totOut)+'</td><td colspan="5" style="'+fc+'"></td></tr>':'';
  document.getElementById('colParBox').innerHTML=list.length?'<table style="border-collapse:collapse;font-size:13px;background:#fff"><tr><td style="border:1px solid #000;padding:7px 14px;font-weight:800">Already Moved To PAR</td><td style="border:1px solid #000;padding:7px 14px;font-weight:800;text-align:center">'+parList.length+'</td><td style="border:1px solid #000;padding:7px 14px;font-weight:800;text-align:center">'+Math.floor(parOut/100000)+'</td></tr></table>':'';
  let card=(t,v,c)=>'<div style="flex:1;min-width:140px;background:'+c+';border-radius:16px;padding:12px;text-align:center"><div style="font-size:12px;font-weight:700;color:#475569">'+t+'</div><div style="font-size:18px;font-weight:800">'+v+'</div></div>';
  document.getElementById('colSummary').innerHTML=card('মোট কাস্টমার',list.length+' জন','#E3F0FB')+card('এই মাসে আদায়',paidList.length+' জন • '+colLac(paidAmt),'#D1FAE5')+card('মোট Overdue',colLac(totOver),'#fee2e2')+card('মোট Outstanding',colLac(totOut),'#FEF3C7');
@@ -2876,40 +2945,65 @@ function projSave(){localStorage.setItem('projectionV1',JSON.stringify(projData)
 function projEsc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function projDate(v){if(!v)return'';let p=v.split('-');return p.length==3?p[2]+'-'+p[1]+'-'+p[0]:v}
 function openProjection(){
- ['homeSection','rmSection','emiSection','lifeSection','fsSection','collectionSection','profileSection'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
+ ['homeSection','rmSection','emiSection','lifeSection','fsSection','collectionSection','profileSection','misSection'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
  document.getElementById('projSection').style.display='block';renderProjection();window.scrollTo(0,0);
 }
+function projOfficerMatch(officer,name){let k={ 'Abdus Salam':/salam/i,'Robiul':/robiul/i,'Bhabotos':/bhabotos/i,'Kawsar':/kawsar/i}[officer];return k?k.test(name||''):false}
 function projNames(type){
- let names=[];
- try{names=type==='File'?(typeof data!=='undefined'?data.map(d=>d.name):[]):(typeof colData!=='undefined'?colData.map(d=>d.accountName):[])}catch(e){}
+ let officer=document.getElementById('projOfficer').value,names=[];
+ try{
+  if(type==='Disbursement')names=(typeof data!=='undefined'?data.filter(d=>d.ro===officer).map(d=>d.name):[]);
+  else if(type==='X Collection')names=(typeof colData!=='undefined'?colData.filter(d=>projOfficerMatch(officer,d.monitoring)).map(d=>d.accountName):[]);
+ }catch(e){}
  return [...new Set(names.filter(Boolean))];
+}
+function projAmtTxt(d){
+ if(!d.amount)return'';
+ if(d.type==='Zero Collection')return d.amount+' টা';
+ if(d.type==='PAR Collection')return '৳'+d.amount;
+ return '৳'+d.amount+' Lac';
 }
 function projTypeChange(keep){
  let type=document.getElementById('projType').value;
- document.getElementById('projNameLabel').textContent=type==='File'?'Proposal Name':'Account Name';
- document.getElementById('projAmountWrap').style.display=type==='File'?'block':'none';
- let sel=document.getElementById('projNameSel');
- sel.innerHTML='<option value="">— সিলেক্ট করুন —</option>'+projNames(type).map(n=>'<option'+(n===keep?' selected':'')+'>'+projEsc(n)+'</option>').join('')+'<option value="__manual"'+(keep&&projNames(type).indexOf(keep)<0?' selected':'')+'>✍️ নিজে লিখুন</option>';
- if(keep&&projNames(type).indexOf(keep)<0)document.getElementById('projNameManual').value=keep;
- projNameChange();
+ let manualOnly=['Submission','Zero Collection','PAR Collection'].indexOf(type)>=0;
+ document.getElementById('projNameLabel').textContent=(type==='Submission'||type==='Disbursement')?'Proposal Name':'Account Name';
+ document.getElementById('projAmountWrap').style.display='block';
+ document.getElementById('projAmountLabel').textContent=type==='Zero Collection'?'কয়টা Account (No.)':(type==='PAR Collection'?'Amount (টাকা)':'Amount (Lac)');
+ let sel=document.getElementById('projNameSel'),man=document.getElementById('projNameManual');
+ sel.style.display=manualOnly?'none':'block';
+ man.readOnly=(type==='Zero Collection');
+ if(type==='Zero Collection')man.value='আজ কয়টা Zero Collection হবে';
+ else if(manualOnly)man.value=keep||'';
+ sel.innerHTML='<option value="">— সিলেক্ট করুন —</option>'+projNames(type).map(n=>'<option'+(n===keep?' selected':'')+'>'+projEsc(n)+'</option>').join('')+'<option value="__manual"'+(keep&&!manualOnly&&projNames(type).indexOf(keep)<0?' selected':'')+'>✍️ নিজে লিখুন</option>';
+ if(keep&&!manualOnly&&projNames(type).indexOf(keep)<0)man.value=keep;
+ projNameChange(true);
 }
-function projNameChange(){
- document.getElementById('projNameManual').style.display=document.getElementById('projNameSel').value==='__manual'?'block':'none';
+function projNameChange(skipAuto){
+ let type=document.getElementById('projType').value,sel=document.getElementById('projNameSel');
+ let manualOnly=['Submission','Zero Collection','PAR Collection'].indexOf(type)>=0;
+ document.getElementById('projNameManual').style.display=(manualOnly||sel.value==='__manual')?'block':'none';
+ if(skipAuto||manualOnly||!sel.value||sel.value==='__manual')return;
+ let officer=document.getElementById('projOfficer').value,amt='';
+ try{
+  if(type==='Disbursement'){let d=data.find(x=>x.name===sel.value&&x.ro===officer);if(d)amt=d.approveAmt||''}
+  else if(type==='X Collection'){let d=colData.find(x=>x.accountName===sel.value&&projOfficerMatch(officer,x.monitoring));if(d&&d.outstanding)amt=String(Math.round((+String(d.outstanding).replace(/,/g,'')/100000)*100)/100)}
+ }catch(e){}
+ document.getElementById('projForm').amount.value=amt;
 }
 function openProjForm(i){
  projEdit=(typeof i==='number')?i:-1;
  let f=document.getElementById('projForm');f.reset();
  document.getElementById('projFormTitle').textContent=projEdit>=0?'Edit Projection':'Add Projection';
  let d=projEdit>=0?projData[projEdit]:null;
- if(d){f.officer.value=d.officer||'Abdus Salam';f.date.value=d.date||'';f.type.value=d.type||'File';f.amount.value=d.amount||'';f.status.value=d.status||'Pending';f.note.value=d.note||'';projTypeChange(d.name||'');}
- else{f.date.value=new Date().toISOString().slice(0,10);projTypeChange('');}
+ if(d){f.officer.value=d.officer||'Abdus Salam';f.date.value=d.date||'';f.type.value=d.type==='File'?'Submission':(d.type==='Collection'?'X Collection':(d.type||'Submission'));f.amount.value=d.amount||'';f.status.value=d.status||'Pending';f.note.value=d.note||'';projTypeChange(d.name||'');}
+ else{let pf=document.getElementById('projFilter').value;if(pf)f.officer.value=pf;f.date.value=new Date().toISOString().slice(0,10);projTypeChange('');}
  document.getElementById('projModal').style.display='block';
 }
 document.getElementById('projForm').addEventListener('submit',function(e){
  e.preventDefault();let f=e.target;
- let name=f.nameSel.value==='__manual'?f.nameManual.value.trim():f.nameSel.value;
+ let manualOnly=['Submission','Zero Collection','PAR Collection'].indexOf(f.type.value)>=0;let name=(manualOnly||f.nameSel.value==='__manual')?f.nameManual.value.trim():f.nameSel.value;
  if(!name){alert('File / Account Name সিলেক্ট করুন অথবা নিজে লিখুন');return}
- let d={officer:f.officer.value,date:f.date.value,type:f.type.value,name:name,amount:f.type.value==='File'?f.amount.value:'',status:f.status.value,note:f.note.value.trim()};
+ let d={officer:f.officer.value,date:f.date.value,type:f.type.value,name:name,amount:f.amount.value,status:f.status.value,note:f.note.value.trim()};
  if(projEdit>=0)projData[projEdit]=d;else projData.push(d);
  projSave();document.getElementById('projModal').style.display='none';renderProjection();
 });
@@ -2920,7 +3014,9 @@ function projFiltered(){
  return projData.map((d,i)=>({d,i})).filter(x=>(!f||x.d.officer===f)&&(!projStatusFilter||x.d.status===projStatusFilter))
   .sort((a,b)=>String(b.d.date||'').localeCompare(String(a.d.date||'')));
 }
-function renderProjection(){
+function projSyncBtns(){let f=document.getElementById('projFilter').value;document.querySelectorAll('#projOfficerBtns button').forEach(function(b){let on=b.getAttribute('data-officer')===f;b.style.background=on?'#059669':'#fff';b.style.color=on?'#fff':'#000';b.style.borderColor=on?'#059669':'#E8E6DC'})}
+function projOfficerBtn(name){document.getElementById('projFilter').value=name;renderProjection()}
+function renderProjection(){projSyncBtns();
  let f=document.getElementById('projFilter').value;
  let base=projData.filter(d=>!f||d.officer===f);
  let cards=[['','মোট',base.length,'#fff'],['Success','Success',base.filter(d=>d.status==='Success').length,'#D1FAE5'],['Failed','Failed',base.filter(d=>d.status==='Failed').length,'#FEE2E2'],['Pending','Pending',base.filter(d=>d.status==='Pending').length,'#FEF3C7']];
@@ -2929,7 +3025,7 @@ function renderProjection(){
  let col={Success:'#059669',Failed:'#dc2626',Pending:'#d97706'};
  document.getElementById('projList').innerHTML=list.length?list.map(x=>{let d=x.d;return '<div style="background:#fff;border:1px solid #F3E8D3;border-radius:16px;padding:12px;margin-bottom:8px">'
   +'<div style="display:flex;justify-content:space-between;gap:8px"><b>'+projEsc(d.name)+'</b><span style="color:'+(col[d.status]||'#000')+';font-weight:800;white-space:nowrap">'+projEsc(d.status)+'</span></div>'
-  +'<div style="font-size:13px;color:#64748b;margin-top:4px">'+projEsc(d.officer)+' • '+projDate(d.date)+' • '+projEsc(d.type)+(d.type==='File'&&d.amount?' • ৳'+projEsc(d.amount)+' Lac':'')+'</div>'
+  +'<div style="font-size:13px;color:#64748b;margin-top:4px">'+projEsc(d.officer)+' • '+projDate(d.date)+' • '+projEsc(d.type)+(d.amount?' • '+projEsc(projAmtTxt(d)):'')+'</div>'
   +(d.note?'<div style="font-size:13px;margin-top:4px">📝 '+projEsc(d.note)+'</div>':'')
   +'<div style="margin-top:8px;display:flex;gap:8px"><button onclick="openProjForm('+x.i+')" style="padding:7px 14px;border:0;border-radius:999px;background:#E3F0FB;font-weight:800">✏️ Edit</button>'
   +'<button onclick="delProj('+x.i+')" style="padding:7px 14px;border:0;border-radius:999px;background:#FEE2E2;font-weight:800">🗑️ Delete</button></div></div>'}).join('')
@@ -2949,7 +3045,7 @@ function projViewPdf(){
 async function makeProjPdf(){
  try{await ensurePdfLibs()}catch(e){alert('PDF তৈরি করতে একবার Internet লাগবে। Internet চালু করে আবার চেষ্টা করুন।');return null}
  let list=projFiltered().map(x=>x.d);
- let head=['SL','Projection Date','Officer Name','Type','File / Account Name','Amount (Lac)','Status','Note'];
+ let head=['SL','Projection Date','Officer Name','Type','File / Account Name','Amount','Status','Note'];
  let wrap=document.createElement('div');
  wrap.style.cssText='position:fixed;left:-10000px;top:0;width:1400px;background:#fff;padding:16px;font-family:system-ui,Arial,sans-serif';
  wrap.innerHTML='<div style="text-align:center;font-size:26px;font-weight:800;margin-bottom:12px">Projection</div>'
@@ -2957,7 +3053,7 @@ async function makeProjPdf(){
  +head.map(c=>'<th style="border:1px solid #999;background:#00a651;padding:7px 4px">'+c+'</th>').join('')
  +'</tr></thead><tbody>'
  +(list.length?list.map((d,n)=>{let col=d.status==='Success'?'#059669':d.status==='Failed'?'#dc2626':'#000';
-   let cells=[n+1,projDate(d.date),d.officer,d.type,d.name,d.type==='File'&&d.amount?d.amount+' Lac':'',d.status,d.note||''];
+   let cells=[n+1,projDate(d.date),d.officer,d.type,d.name,projAmtTxt(d),d.status,d.note||''];
    return '<tr>'+cells.map((c,j)=>'<td style="border:1px solid #999;padding:7px 4px;text-align:'+(j===4||j===7?'left':'center')+';'+(j===6?'color:'+col+';font-weight:800':'')+'">'+projEsc(c)+'</td>').join('')+'</tr>'}).join('')
  :'<tr><td colspan="8" style="border:1px solid #999;padding:8px;text-align:center">কোনো Projection নেই</td></tr>')
  +'</tbody></table>';
@@ -3000,7 +3096,7 @@ async function makeColPdf(){
  +'<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr>'
  +head.map(c=>'<th style="border:1px solid #000;background:'+(c=='Already Moved To PAR'?'#FF0000':'#00B050')+';color:#000;padding:6px 3px">'+projEsc(c)+'</th>').join('')
  +'</tr></thead><tbody>'
- +(list.length?list.map((d,n)=>{let red=d.par=='Yes',ok=String(d.collection||'').trim().toLowerCase()=='ok';let cells=[n+1,d.linkAc,d.loanAc,d.accountName,d.collection||'',d.monitoring,colFmt(d.disburseAmt),colDate(d.disburseDate),colFmt(d.installment),d.tenure,d.days,colFmt(d.overdue),colFmt(d.outstanding),d.repayment||'',colDate(d.expiryDate),d.par=='Yes'?'yes':''];
+ +(list.length?list.map((d,n)=>{let red=d.par=='Yes',ok=String(d.collection||'').trim().toLowerCase()=='ok';let cells=[n+1,d.linkAc,d.loanAc,d.accountName,d.projectionDate||'',d.collection||'',d.monitoring,colFmt(d.disburseAmt),colDate(d.disburseDate),colFmt(d.installment),d.tenure,d.days,colFmt(d.overdue),colFmt(d.outstanding),d.repayment||'',colDate(d.expiryDate),d.par=='Yes'?'yes':''];
    return '<tr style="color:'+(red?'#FF0000':'#000')+';font-weight:'+(red?'700':'400')+'">'+cells.map((c,j)=>'<td style="border:1px solid #000;padding:6px 3px;text-align:'+(j==3?'left':'center')+';background:'+(ok?'#FFFF00':'transparent')+'">'+projEsc(c)+'</td>').join('')+'</tr>'}).join('')
    +'<tr style="font-weight:800"><td colspan="8" style="border:1px solid #000;padding:6px 3px"></td><td style="border:1px solid #000;padding:6px 3px;text-align:center">'+colLac2(list.reduce((a,d)=>a+colNum(d.installment),0))+'</td><td colspan="3" style="border:1px solid #000;padding:6px 3px"></td><td style="border:1px solid #000;padding:6px 3px;text-align:center">'+colLac2(list.reduce((a,d)=>a+colNum(d.outstanding),0))+'</td><td colspan="3" style="border:1px solid #000;padding:6px 3px"></td></tr>'
  :'<tr><td colspan="16" style="border:1px solid #000;padding:8px;text-align:center">কোনো কাস্টমার নেই</td></tr>')
@@ -3025,7 +3121,7 @@ async function colPdfAction(act){
 }
 renderCollection();
 </script>
-<div id="owLogin" style="position:fixed;inset:0;background:#FFFBF7;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px">
+<div id="owLogin" style="position:fixed;inset:0;background:#FFFBF7;z-index:200;display:none;align-items:center;justify-content:center;padding:20px">
 <div style="background:#fff;border:1px solid #F3E8D3;border-radius:24px;padding:26px 22px;width:100%;max-width:380px;box-shadow:0 8px 30px rgba(0,0,0,.08)">
 <div style="position:relative;width:170px;margin:0 auto 18px">
 <img id="owPhoto" alt="" style="display:block;width:170px;height:170px;border-radius:50%;object-fit:cover;background:#F1EAD9;border:1px solid #E8E6DC;box-sizing:border-box">
@@ -3041,6 +3137,7 @@ renderCollection();
 <div id="owLoginMsg" style="color:#dc2626;font-size:13px;font-weight:700;margin-top:10px;min-height:16px;text-align:center"></div>
 <p style="text-align:center;margin:8px 0 10px"><a href="#" onclick="owForgot();return false" style="color:#B89B5E;font-weight:700">Forgot Password? / পাসওয়ার্ড ভুলে গেছেন?</a></p>
 <p style="text-align:center;color:#8B7355;font-size:14px;line-height:1.6;margin:0">আগে Account থাকলে Login, না থাকলে Sign Up - Email লিখে Forgot এ ক্লিক করলে Reset লিংক যাবে</p>
+<button type="button" onclick="owShowLogin(false)" style="width:100%;margin-top:14px;padding:13px;border:1px solid #E8E6DC;border-radius:14px;background:#fff;font-weight:800;font-size:15px;cursor:pointer">✖ লগইন ছাড়াই ব্যবহার করুন</button>
 </div></div>
 <script>
 var LI_TENOR=[12,15,18,21,24,27,30,36,48,60];
@@ -3085,7 +3182,7 @@ function liCalc(){
 <script>
 (function(){
 var OW_CONFIG={apiKey:'AIzaSyDn4xc_Z2etlIEVzuNtHcR-2-3B81D2kaU',authDomain:'lifestyle-app-d4bc0.firebaseapp.com',projectId:'lifestyle-app-d4bc0',storageBucket:'lifestyle-app-d4bc0.firebasestorage.app',messagingSenderId:'494296989508',appId:'1:494296989508:web:aa6b3aa501e3f65fcd2111'};
-var OW_KEYS=['proposalTrackerV2','collectionV1','projectionV1','fileStatusProfile','officework_photo','fsMonthsV1','colMonthsV1'];
+var OW_KEYS=['proposalTrackerV2','collectionV1','projectionV1','fileStatusProfile','officework_photo','fsMonthsV1','colMonthsV1','misExcelV1'];
 var owUser=null,owUnsub=null,owApplying=false,owPushTimer=null,owLastSent='';
 function owMsg(t){document.getElementById('owLoginMsg').textContent=t||''}
 function owShowLogin(show){document.getElementById('owLogin').style.display=show?'flex':'none'}
@@ -3105,12 +3202,12 @@ function owInit(){
   firebase.auth().onAuthStateChanged(function(u){
    owUser=u||null;
    if(u){localStorage.setItem('officework_uid',u.uid);localStorage.setItem('officework_userid',u.email||'');owShowLogin(false);owStartSync();}
-   else{localStorage.removeItem('officework_uid');owShowLogin(true);if(owUnsub){owUnsub();owUnsub=null}}
+   else{localStorage.removeItem('officework_uid');localStorage.removeItem('officework_userid');owShowLogin(false);if(owUnsub){owUnsub();owUnsub=null}}
    owUserInfo();
   });
  });
 }
-function owUserInfo(){var e=document.getElementById('owUserInfo');if(e)e.textContent=localStorage.getItem('officework_userid')?('User ID: '+localStorage.getItem('officework_userid')):''}
+function owUserInfo(){var e=document.getElementById('owUserInfo');if(e)e.textContent=localStorage.getItem('officework_userid')?('User ID: '+localStorage.getItem('officework_userid')):'লগইন করা নেই — ডাটা শুধু এই ফোনে আছে, Sync হবে না'}
 owUserInfo();
 owInit().catch(function(){});
 window.addEventListener('online',function(){owInit().catch(function(){})});
@@ -3159,7 +3256,7 @@ window.owForgot=function(){
 window.owLogout=function(){
  if(!confirm('Logout করবেন?'))return;
  owLoadSdk().then(function(){if(!firebase.apps.length)firebase.initializeApp(OW_CONFIG);return firebase.auth().signOut()})
- .catch(function(){localStorage.removeItem('officework_uid');owShowLogin(true)});
+ .catch(function(){localStorage.removeItem('officework_uid');owShowLogin(false)});
 };
 function owPayload(){
  var o={};OW_KEYS.forEach(function(k){o[k]=localStorage.getItem(k)});return JSON.stringify(o);
@@ -3185,7 +3282,7 @@ function owApply(payload){
  owApplying=false;owLastSent=payload;
  try{render()}catch(e){}
  try{renderCollection()}catch(e){}
- try{renderProjection()}catch(e){} try{if(window.owMonthReload)owMonthReload()}catch(e){}
+ try{renderProjection()}catch(e){} try{if(window.renderMis)renderMis()}catch(e){} try{if(window.owMonthReload)owMonthReload()}catch(e){}
  try{loadProfileForm()}catch(e){} try{owSetPhoto()}catch(e){}
 }
 function owStartSync(){
