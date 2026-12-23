@@ -93,7 +93,7 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 <button onclick="openFromHome('daily')" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🗓️<br>Daily Routine</button>
 <button onclick="openFromHome('market')" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏪<br>Market Survey</button>
 <button onclick="openEmiCalc()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏦<br>EMI Calculator</button>
-<button onclick="openLifeInsurance()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🛡️<br>Life Insurance</button><button onclick="openProjection()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🎯<br>Projection</button><button onclick="openMis()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📊<br>MIS</button>
+<button onclick="openLifeInsurance()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🛡️<br>Life Insurance</button><button onclick="openProjection()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🎯<br>Projection</button><button onclick="openMis()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📊<br>MIS</button><button onclick="openScore()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏆<br>Score Card</button>
 </div></div>
 <div id="collectionSection" style="display:none;max-width:1100px;margin:0 auto;padding:14px">
 <h1 style="font-size:20px;font-weight:800;margin:10px 0;text-align:center">💰 Collection</h1>
@@ -189,15 +189,15 @@ function render(){
  let qv='',list=data.map((d,i)=>({...d,i})).filter(d=>matchCard(d)&&matchStatus(d)&&d.name.toLowerCase().includes(qv)&&(!fRO.value||d.ro==fRO.value));
  status.textContent=cardFilter?('✓ '+labels[cardFilter]+' ('+list.length+' টি) — সব দেখতে কার্ডে আবার ক্লিক করুন'):'';
  let spill=list.filter(d=>d.spillOver=='Yes'),norm=list.filter(d=>d.spillOver!='Yes');
- let rowHtml=(d,sl,first)=>`<tr class="${d.disb=='Yes'?'done':''} ${d.decline=='Yes'?'declined':''}">${first==null?`<td>${sl}</td>`:first}<td class="pname">${d.name}</td><td>${d.type}</td><td>${amtInp(d.i,'applied',d.applied)}</td><td>${roName(d.ro)}</td><td>${dateInp(d.i,'submission',d.submission)}</td><td>${dateInp(d.i,'mis',d.mis)}</td><td>${ynSel(d.i,'crmQuery',d.crmQuery,'setQueryF')}${d.crmQuery=='Yes'&&d.crmNote?`<br><span style="font-size:11px">${d.crmNote}</span>`:''}</td><td>${dateInp(d.i,'crmVisit',d.crmVisit)}</td><td><select onchange="offeredChange(${d.i},this.value)" style="padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;background:transparent;max-width:118px"><option value="" ${d.decline!='Yes'&&!d.offered&&!d.approveAmt?'selected':''}>—</option><option value="decline" ${d.decline=='Yes'?'selected':''}>Decline</option><option value="offered" ${d.decline!='Yes'&&(d.offeredMode=='offered'||(!d.offeredMode&&d.offered))?'selected':''}>Offered</option><option value="approved" ${d.decline!='Yes'&&(d.offeredMode=='approved'||(!d.offeredMode&&!d.offered&&d.approveAmt))?'selected':''}>Approved</option></select><br><span style="font-size:11px;font-weight:700">Offered:</span> ${amtInp(d.i,'offered',d.offered)}${d.decline!='Yes'&&d.approveAmt?`<br><span style="font-size:11px;font-weight:700">Approved:</span> <input type="number" inputmode="decimal" value="${d.approveAmt}" onchange="approvedAmt(${d.i},this.value)" style="width:56px;margin-top:4px;padding:5px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent">`:''}</td><td>${amtInp(d.i,'approveAmt',d.approveAmt)}</td><td>${dateInp(d.i,'approveDate',d.approveDate)}</td><td>${ynSel(d.i,'print',d.print,'setCauseF')}${causeTxt(d.print,d.printCause)}</td><td>${ynSel(d.i,'signature',d.signature,'setCauseF')}${causeTxt(d.signature,d.signatureCause)}</td><td>${ynSel(d.i,'upload',d.upload,'setCauseF')}${causeTxt(d.upload,d.uploadCause)}</td><td>${ynSel(d.i,'rocSubmit',d.rocSubmit,'setCauseF')}${causeTxt(d.rocSubmit,d.rocSubmitCause)}</td><td>${ynSel(d.i,'rocQuery',d.rocQuery,'setQueryF')}${d.rocQuery=='Yes'&&d.rocNote?`<br><span style="font-size:11px">${d.rocNote}</span>`:''}</td><td>${ynSel(d.i,'complied',d.complied,'setYn')}</td><td><select onchange="setDisb(${d.i},this.value)" style="padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;background:transparent;width:76px"><option value="Yes" ${d.disb=='Yes'?'selected':''}>ok</option><option value="No" ${d.disb!='Yes'?'selected':''}>✗ No</option></select>${causeTxt(d.disb,d.disbCause)}</td><td>${dateInp(d.i,'disbDate',d.disbDate)}</td><td><button class="edit" onclick="edit(${d.i})">Edit</button> <button class="del" onclick="del(${d.i})">Delete</button></td></tr>`;
- let tot=k=>list.reduce((a,d)=>a+(+d[k]||0),0);
- let disbTot=list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0);
+ let rowHtml=(d,sl,first)=>`<tr class="${d.disb=='Yes'?'done':''} ${d.decline=='Yes'?'declined':''}">${first==null?`<td>${sl}</td>`:first}<td class="pname">${d.name}</td><td>${d.type}</td><td>${amtInp(d.i,'applied',d.applied)}</td><td>${roName(d.ro)}</td><td>${dateInp(d.i,'submission',d.submission)}</td><td>${dateInp(d.i,'mis',d.mis)}</td><td>${ynSel(d.i,'crmQuery',d.crmQuery,'setQueryF')}${d.crmQuery=='Yes'&&d.crmNote?`<br><span style="font-size:11px">${d.crmNote}</span>`:''}</td><td>${dateInp(d.i,'crmVisit',d.crmVisit)}</td><td><select onchange="offeredChange(${d.i},this.value)" style="padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;background:transparent;max-width:118px"><option value="" ${d.decline!='Yes'&&!d.offered&&!d.approveAmt?'selected':''}>—</option><option value="decline" ${d.decline=='Yes'?'selected':''}>Decline</option><option value="offered" ${d.decline!='Yes'&&(d.offeredMode=='offered'||(!d.offeredMode&&d.offered))?'selected':''}>Offered</option><option value="approved" ${d.decline!='Yes'&&(d.offeredMode=='approved'||(!d.offeredMode&&!d.offered&&d.approveAmt))?'selected':''}>Approved</option></select><br><span style="font-size:11px;font-weight:700">Offered:</span> ${amtInp(d.i,'offered',d.offered)}${d.decline!='Yes'&&d.approveAmt?`<br><span style="font-size:11px;font-weight:700">Approved:</span> <input type="number" inputmode="decimal" value="${d.approveAmt}" onchange="approvedAmt(${d.i},this.value)" style="width:56px;margin-top:4px;padding:5px;border:1px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:800;background:transparent">`:''}</td><td>${amtInp(d.i,'approveAmt',d.approveAmt)}</td><td>${dateInp(d.i,'approveDate',d.approveDate)}</td><td>${ynSel(d.i,'print',d.print,'setCauseF')}${causeTxt(d.print,d.printCause)}</td><td>${ynSel(d.i,'signature',d.signature,'setCauseF')}${causeTxt(d.signature,d.signatureCause)}</td><td>${ynSel(d.i,'upload',d.upload,'setCauseF')}${causeTxt(d.upload,d.uploadCause)}</td><td>${ynSel(d.i,'rocSubmit',d.rocSubmit,'setCauseF')}${causeTxt(d.rocSubmit,d.rocSubmitCause)}</td><td>${ynSel(d.i,'rocQuery',d.rocQuery,'setQueryF')}${d.rocQuery=='Yes'&&d.rocNote?`<br><span style="font-size:11px">${d.rocNote}</span>`:''}</td><td>${ynSel(d.i,'complied',d.complied,'setYn')}</td><td><select onchange="setDisb(${d.i},this.value)" style="padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;background:transparent;width:76px"><option value="Yes" ${d.disb=='Yes'?'selected':''}>${d.disb=='Yes'&&d.approveAmt?d.approveAmt:'ok'}</option><option value="No" ${d.disb!='Yes'?'selected':''}>✗ No</option></select>${causeTxt(d.disb,d.disbCause)}</td><td>${dateInp(d.i,'disbDate',d.disbDate)}</td><td><button class="edit" onclick="edit(${d.i})">Edit</button> <button class="del" onclick="del(${d.i})">Delete</button></td></tr>`;
+ let tot=k=>+(list.reduce((a,d)=>a+(+d[k]||0),0)).toFixed(2);
+ let disbTot=+(list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0)).toFixed(2);
  body.innerHTML=((spill.length?spill.map((d,n)=>rowHtml(d,'',n==0?`<td rowspan="${spill.length}" style="vertical-align:middle;font-weight:800"><span style="font-weight:800;font-size:12px;line-height:1.3">Spill<br>Over</span></td>`:'')).join(''):'')
  +norm.map((d,n)=>rowHtml(d,n+1)).join('')
  +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${tot('applied')}</td><td></td><td></td><td></td><td></td><td></td><td>${tot('offered')}</td><td>${tot('approveAmt')}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${disbTot}</td><td></td><td></td></tr>`:''))
  ||'<tr><td colspan="21">কোনো ফাইল নেই</td></tr>';
- let sum=k=>data.reduce((s,d)=>s+(+d[k]||0),0);
- let cs=[['all','মোট ফাইল',data.length],['applied','Applied',lac(sum('applied'))],['offered','Offered',lac(sum('offered'))],['approve','Approved',lac(sum('approveAmt'))],['disb','Disbursement',data.filter(d=>d.disb=='Yes').length+' টি'],['query','Query',data.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি']];
+ let cardList=data.filter(d=>matchStatus(d)&&(!fRO.value||d.ro==fRO.value));let sum=k=>cardList.reduce((s,d)=>s+(+d[k]||0),0);let disbList=cardList.filter(d=>d.disb=='Yes');let disbSum=disbList.reduce((s,d)=>s+(+d.approveAmt||0),0);
+ let cs=[['all','মোট ফাইল',cardList.length],['applied','Applied',lac(sum('applied'))],['offered','Offered',lac(sum('offered'))],['approve','Approved',lac(sum('approveAmt'))],['disb','Disbursement',lac(disbSum)+' ('+disbList.length+' টি)'],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি']];
  cards.innerHTML=cs.map(x=>`<div class="card ${cardFilter==x[0]?'active':''}" onclick="cardClick('${x[0]}')"><b>${x[2]}</b><span>${x[1]}</span></div>`).join('');
 }
 function numPrompt(label,cur,cb){
@@ -406,10 +406,10 @@ async function makePdf(){
  let list=pdfList(),y=(v,c)=>v=='Yes'?'Yes':'No'+(c?' ('+c+')':'');
  let esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  let spill=list.filter(d=>d.spillOver=='Yes'),norm=list.filter(d=>d.spillOver!='Yes');
- let mkRow=(d,sl)=>({d:d,r:[sl,d.name,d.type,d.applied||'',roName(d.ro),dt(d.submission),dt(d.mis),y(d.crmQuery)+' '+(d.crmNote||''),dtm(d.crmVisit),d.decline=='Yes'?'Decline':(d.offered||''),d.approveAmt||'',dday(d.approveDate),y(d.print,d.printCause),y(d.signature,d.signatureCause),y(d.upload,d.uploadCause),y(d.rocSubmit,d.rocSubmitCause),y(d.rocQuery)+' '+(d.rocNote||''),y(d.complied),d.disb=='Yes'?'ok':(d.disbCause||''),dt(d.disbDate)]});
+ let mkRow=(d,sl)=>({d:d,r:[sl,d.name,d.type,d.applied||'',roName(d.ro),dt(d.submission),dt(d.mis),y(d.crmQuery)+' '+(d.crmNote||''),dtm(d.crmVisit),d.decline=='Yes'?'Decline':(d.offered||''),d.approveAmt||'',dday(d.approveDate),y(d.print,d.printCause),y(d.signature,d.signatureCause),y(d.upload,d.uploadCause),y(d.rocSubmit,d.rocSubmitCause),y(d.rocQuery)+' '+(d.rocNote||''),y(d.complied),d.disb=='Yes'?(d.approveAmt||'ok'):(d.disbCause||''),dt(d.disbDate)]});
  let rows=[...spill.map((d,n)=>{let o=mkRow(d,'');if(n==0)o.spillSpan=spill.length;else o.spillSkip=1;return o}),...norm.map((d,n)=>mkRow(d,n+1))];
- let tot=k=>list.reduce((a,d)=>a+(+d[k]||0),0);
- let disbTot=list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0);
+ let tot=k=>+(list.reduce((a,d)=>a+(+d[k]||0),0)).toFixed(2);
+ let disbTot=+(list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0)).toFixed(2);
  if(list.length)rows.push({total:1,r:[norm.length,'Total','',tot('applied'),'','','','','',tot('offered'),tot('approveAmt'),'','','','','','','',disbTot,'']});
  let wrap=document.createElement('div');
  wrap.style.cssText='position:fixed;left:-10000px;top:0;width:1680px;background:#fff;padding:16px;font-family:system-ui,Arial,sans-serif';
@@ -487,33 +487,47 @@ render();
 <button onclick="document.getElementById('misFile').click()" style="padding:11px 16px;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800">📤 Excel ফাইল আপলোড করুন</button>
 <input type="file" id="misFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="misUpload(this)">
 </div>
+<div id="misList" style="margin-bottom:10px"></div>
 <div id="misInfo" style="font-size:14px;font-weight:700;color:#8B7355;margin-bottom:10px"></div>
 <div id="misSheets" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
 <div id="misTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div>
 </div>
 <script>
-var misWb=null,misSheet='';
-function misSaved(){try{return JSON.parse(localStorage.getItem('misExcelV1')||'null')}catch(e){return null}}
-function openMis(){['homeSection','rmSection','emiSection','lifeSection','fsSection','collectionSection','profileSection','projSection'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});document.getElementById('misSection').style.display='block';renderMis();window.scrollTo(0,0)}
+var misWb=null,misSheet='',misSel=-1;
+function misListData(){try{var d=JSON.parse(localStorage.getItem('misExcelV1')||'null');if(!d)return[];return Array.isArray(d)?d:[d]}catch(e){return[]}}
+function misSaveList(a){localStorage.setItem('misExcelV1',JSON.stringify(a))}
+function misCur(){var a=misListData();if(!a.length)return null;if(misSel<0||misSel>=a.length)misSel=a.length-1;return a[misSel]}
+function openMis(){['homeSection','rmSection','emiSection','lifeSection','fsSection','collectionSection','profileSection','projSection','scoreSection'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});document.getElementById('misSection').style.display='block';renderMis();window.scrollTo(0,0)}
 function misEsc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function misUpload(inp){
  var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
- var old=misSaved();
- if(old&&!confirm('আগের ফাইল "'+old.name+'" মুছে গিয়ে নতুন ফাইল "'+f.name+'" থাকবে। ঠিক আছে?'))return;
- if(f.size>900000&&!confirm('ফাইলটা বড় ('+Math.round(f.size/1024)+' KB), Sync নাও হতে পারে। তবু আপলোড করবেন?'))return;
  var r=new FileReader();
  r.onload=function(){
   try{
    var b64=String(r.result).split(',')[1]||'';
-   localStorage.setItem('misExcelV1',JSON.stringify({name:f.name,date:new Date().toISOString().slice(0,10),data:b64}));
-   misWb=null;misSheet='';renderMis();alert('Excel ফাইল আপলোড হয়েছে');
-  }catch(e){alert('ফাইলটা রাখা যায়নি, ফাইল বেশি বড় হতে পারে')}
+   var a=misListData();a.push({name:f.name,date:new Date().toISOString().slice(0,10),data:b64});
+   misSaveList(a);misSel=a.length-1;misWb=null;misSheet='';renderMis();alert('Excel ফাইল আপলোড হয়েছে');
+  }catch(e){alert('ফাইলটা রাখা যায়নি, জায়গা ভরে গেছে। পুরনো ফাইল Delete করে আবার চেষ্টা করুন')}
  };
  r.readAsDataURL(f);
 }
+function misPick(i){misSel=i;misWb=null;misSheet='';renderMis()}
+function misDelete(i){
+ var a=misListData();if(!a[i])return;
+ if(!confirm('"'+a[i].name+'" ফাইলটা Delete করবেন?'))return;
+ a.splice(i,1);misSaveList(a);misSel=a.length-1;misWb=null;misSheet='';renderMis();
+}
+function misDrawList(){
+ var a=misListData(),cur=misCur();
+ document.getElementById('misList').innerHTML=a.map(function(d,i){
+  var on=cur&&i===misSel;
+  return '<div style="display:flex;gap:6px;align-items:stretch;margin-bottom:6px"><button onclick="misPick('+i+')" style="flex:1;text-align:left;padding:10px 12px;border-radius:12px;font-weight:800;font-size:13px;border:1px solid '+(on?'#059669':'#E8E6DC')+';background:'+(on?'#E8F5E9':'#fff')+'">📄 '+misEsc(d.name)+'<br><span style="font-weight:700;color:#8B7355;font-size:12px">আপলোড: '+misEsc(d.date)+'</span></button><button onclick="misDelete('+i+')" style="padding:10px 12px;border-radius:12px;border:1px solid #FECACA;background:#FEF2F2;color:#dc2626;font-weight:800;font-size:13px">🗑️ Delete</button></div>';
+ }).reverse().join('');
+}
 function renderMis(){
  var info=document.getElementById('misInfo');if(!info)return;
- var d=misSaved();
+ misDrawList();
+ var d=misCur();
  if(!d){info.textContent='কোনো Excel ফাইল আপলোড করা নেই';document.getElementById('misSheets').innerHTML='';document.getElementById('misTableWrap').innerHTML='';return}
  info.innerHTML='📄 '+misEsc(d.name)+' &nbsp;•&nbsp; আপলোড: '+misEsc(d.date);
  if(misWb){misDraw();return}
@@ -527,11 +541,11 @@ function renderMis(){
  }).catch(function(){info.innerHTML='📄 '+misEsc(d.name)+'<br><span style="color:#dc2626">Excel খুলতে প্রথমবার ইন্টারনেট লাগবে, ইন্টারনেট চালু করে আবার MIS-এ ঢুকুন</span>'});
 }
 function misDraw(){
- var d=misSaved();if(!d||!misWb)return;
+ var d=misCur();if(!d||!misWb)return;
  document.getElementById('misInfo').innerHTML='📄 '+misEsc(d.name)+' &nbsp;•&nbsp; আপলোড: '+misEsc(d.date);
  document.getElementById('misSheets').innerHTML=misWb.SheetNames.map(function(n){
   var on=n===misSheet;
-  return '<button onclick="misSheet=\''+n.replace(/'/g,"\\'")+'\';misDraw()" style="padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;border:1px solid '+(on?'#059669':'#E8E6DC')+';background:'+(on?'#059669':'#fff')+';color:'+(on?'#fff':'#000')+'">'+misEsc(n)+'</button>';
+  return '<button onclick="misSheet=\''+n.replace(/'/g,"\'")+'\';misDraw()" style="padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;border:1px solid '+(on?'#059669':'#E8E6DC')+';background:'+(on?'#059669':'#fff')+';color:'+(on?'#fff':'#000')+'">'+misEsc(n)+'</button>';
  }).join('');
  var rows=XLSX.utils.sheet_to_json(misWb.Sheets[misSheet],{header:1,raw:false,defval:''});
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
@@ -543,6 +557,98 @@ function misDraw(){
   }).join('')+'</tr>';
  });
  document.getElementById('misTableWrap').innerHTML=html+'</table>';
+}
+</script>
+
+<div id="scoreSection" style="display:none;max-width:1100px;margin:0 auto;padding:14px">
+<div style="display:flex;align-items:center;gap:10px;margin:4px 0 10px">
+<button onclick="showSection('home')" style="background:#E8F5E9;color:#1B5E20;border:1px solid #C8E6C9;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;white-space:nowrap">← Go Back</button>
+<h1 style="font-size:20px;font-weight:800;margin:0">🏆 Score Card</h1></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+<button onclick="document.getElementById('scoreFile').click()" style="padding:11px 16px;border:0;border-radius:999px;background:#059669;color:#fff;font-weight:800">📤 Excel ফাইল আপলোড করুন</button>
+<input type="file" id="scoreFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="scoreUpload(this)">
+</div>
+<div id="scoreList" style="margin-bottom:10px"></div>
+<div id="scoreInfo" style="font-size:14px;font-weight:700;color:#8B7355;margin-bottom:10px"></div>
+<div id="scoreBtns" style="display:flex;gap:4px;flex-wrap:nowrap;width:100%;margin-bottom:10px"></div>
+<div id="scoreTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div>
+</div>
+<script>
+var scoreWb=null,scoreOfficer='',scoreSel=-1;
+var SCORE_OFFICERS=[['','সব',1.15,null],['Abdus Salam','Abdus Salam',1.6,/salam/i],['Robiul','Robiul',0.75,/robiul/i],['Bhabotos','Bhabotos',1,/bhabotos/i],['Kawsar','Kawsar',0.85,/kawsar/i]];
+function scoreListData(){try{var d=JSON.parse(localStorage.getItem('scoreCardV1')||'null');if(!d)return[];return Array.isArray(d)?d:[d]}catch(e){return[]}}
+function scoreSaveList(a){localStorage.setItem('scoreCardV1',JSON.stringify(a))}
+function scoreCur(){var a=scoreListData();if(!a.length)return null;if(scoreSel<0||scoreSel>=a.length)scoreSel=a.length-1;return a[scoreSel]}
+function openScore(){['homeSection','rmSection','emiSection','lifeSection','fsSection','collectionSection','profileSection','projSection','misSection'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});document.getElementById('scoreSection').style.display='block';renderScore();window.scrollTo(0,0)}
+function scoreUpload(inp){
+ var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){
+  try{
+   var b64=String(r.result).split(',')[1]||'';
+   var a=scoreListData();a.push({name:f.name,date:new Date().toISOString().slice(0,10),data:b64});
+   scoreSaveList(a);scoreSel=a.length-1;scoreWb=null;scoreOfficer='';renderScore();alert('Excel ফাইল আপলোড হয়েছে');
+  }catch(e){alert('ফাইলটা রাখা যায়নি, জায়গা ভরে গেছে। পুরনো ফাইল Delete করে আবার চেষ্টা করুন')}
+ };
+ r.readAsDataURL(f);
+}
+function scorePick(i){scoreSel=i;scoreWb=null;scoreOfficer='';renderScore()}
+function scoreDelete(i){
+ var a=scoreListData();if(!a[i])return;
+ if(!confirm('"'+a[i].name+'" ফাইলটা Delete করবেন?'))return;
+ a.splice(i,1);scoreSaveList(a);scoreSel=a.length-1;scoreWb=null;scoreOfficer='';renderScore();
+}
+function scoreDrawList(){
+ var a=scoreListData(),cur=scoreCur();
+ document.getElementById('scoreList').innerHTML=a.map(function(d,i){
+  var on=cur&&i===scoreSel;
+  return '<div style="display:flex;gap:6px;align-items:stretch;margin-bottom:6px"><button onclick="scorePick('+i+')" style="flex:1;text-align:left;padding:10px 12px;border-radius:12px;font-weight:800;font-size:13px;border:1px solid '+(on?'#059669':'#E8E6DC')+';background:'+(on?'#E8F5E9':'#fff')+'">📄 '+misEsc(d.name)+'<br><span style="font-weight:700;color:#8B7355;font-size:12px">আপলোড: '+misEsc(d.date)+'</span></button><button onclick="scoreDelete('+i+')" style="padding:10px 12px;border-radius:12px;border:1px solid #FECACA;background:#FEF2F2;color:#dc2626;font-weight:800;font-size:13px">🗑️ Delete</button></div>';
+ }).reverse().join('');
+}
+function scoreRows(){
+ var ws=scoreWb.Sheets[scoreWb.SheetNames[0]];
+ return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+}
+function scoreMpsoIdx(header){
+ for(var i=0;i<header.length;i++)if(String(header[i]).trim().toLowerCase()==='mpso name')return i;
+ return -1;
+}
+function renderScore(){
+ var info=document.getElementById('scoreInfo');if(!info)return;
+ scoreDrawList();
+ var d=scoreCur();
+ if(!d){info.textContent='কোনো Excel ফাইল আপলোড করা নেই';document.getElementById('scoreBtns').innerHTML='';document.getElementById('scoreTableWrap').innerHTML='';return}
+ info.innerHTML='📄 '+misEsc(d.name)+' &nbsp;•&nbsp; আপলোড: '+misEsc(d.date);
+ if(scoreWb){scoreDraw();return}
+ info.innerHTML+=' &nbsp;•&nbsp; খুলছে...';
+ __loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').then(function(){
+  var bin=atob(d.data),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  scoreWb=XLSX.read(bytes,{type:'array'});
+  renderScore();
+ }).catch(function(){info.innerHTML='📄 '+misEsc(d.name)+'<br><span style="color:#dc2626">Excel খুলতে প্রথমবার ইন্টারনেট লাগবে, ইন্টারনেট চালু করে আবার Score Card-এ ঢুকুন</span>'});
+}
+function scoreDraw(){
+ var d=scoreCur();if(!d||!scoreWb)return;
+ var rows=scoreRows(),header=rows[0]||[],idx=scoreMpsoIdx(header),body=rows.slice(1);
+ document.getElementById('scoreInfo').innerHTML='📄 '+misEsc(d.name)+' &nbsp;•&nbsp; আপলোড: '+misEsc(d.date)+(idx<0?'<br><span style="color:#dc2626">এই ফাইলে MPSO Name কলাম পাওয়া যায়নি, তাই সব লাইন দেখাচ্ছে</span>':'');
+ document.getElementById('scoreBtns').innerHTML=SCORE_OFFICERS.map(function(o){
+  var cnt=o[3]&&idx>=0?body.filter(function(r){return o[3].test(String(r[idx]||''))}).length:body.length;
+  var on=scoreOfficer===o[0];
+  return '<button type="button" onclick="scoreOfficer=\''+o[0]+'\';scoreDraw()" style="flex:'+o[2]+';min-width:0;padding:10px 2px;border:1px solid '+(on?'#059669':'#E8E6DC')+';border-radius:999px;background:'+(on?'#059669':'#fff')+';color:'+(on?'#fff':'#000')+';font-weight:800;font-size:12px;white-space:nowrap">'+o[1]+' ('+cnt+')</button>';
+ }).join('');
+ var sel=SCORE_OFFICERS.filter(function(o){return o[0]===scoreOfficer})[0];
+ var show=(sel&&sel[3]&&idx>=0)?body.filter(function(r){return sel[3].test(String(r[idx]||''))}):body;
+ var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
+ [header].concat(show).forEach(function(row,ri){
+  html+='<tr>'+row.map(function(c){
+   var st='border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;';
+   if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
+   return '<td style="'+st+'">'+misEsc(c)+'</td>';
+  }).join('')+'</tr>';
+ });
+ if(!show.length)html+='<tr><td style="padding:14px;font-weight:700;color:#8B7355">এই Officer-এর কোনো লাইন নেই</td></tr>';
+ document.getElementById('scoreTableWrap').innerHTML=html+'</table>';
 }
 </script>
 <div id="rmSection" style="display:none;max-width:640px;margin:0 auto;padding:14px"><div id="routineRoot"></div></div>
@@ -2495,7 +2601,7 @@ function showSection(sec){
  document.getElementById('rmSection').style.display='none';
  document.getElementById('emiSection').style.display='none';
  document.getElementById('lifeSection').style.display='none';
- var _pj=document.getElementById('projSection');if(_pj)_pj.style.display='none';var _ms=document.getElementById('misSection');if(_ms)_ms.style.display='none';
+ var _pj=document.getElementById('projSection');if(_pj)_pj.style.display='none';var _ms=document.getElementById('misSection');if(_ms)_ms.style.display='none';var _sc=document.getElementById('scoreSection');if(_sc)_sc.style.display='none';
  [['navHome','home'],['navFs','fs'],['navCollection','collection'],['navProfile','profile']].forEach(function(x){document.getElementById(x[0]).style.color=x[1]===sec?'#065f46':'#64748b';});
  window.scrollTo(0,0);
 }
@@ -2945,7 +3051,7 @@ function projSave(){localStorage.setItem('projectionV1',JSON.stringify(projData)
 function projEsc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function projDate(v){if(!v)return'';let p=v.split('-');return p.length==3?p[2]+'-'+p[1]+'-'+p[0]:v}
 function openProjection(){
- ['homeSection','rmSection','emiSection','lifeSection','fsSection','collectionSection','profileSection','misSection'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
+ ['homeSection','rmSection','emiSection','lifeSection','fsSection','collectionSection','profileSection','misSection','scoreSection'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
  document.getElementById('projSection').style.display='block';renderProjection();window.scrollTo(0,0);
 }
 function projOfficerMatch(officer,name){let k={ 'Abdus Salam':/salam/i,'Robiul':/robiul/i,'Bhabotos':/bhabotos/i,'Kawsar':/kawsar/i}[officer];return k?k.test(name||''):false}
@@ -3182,7 +3288,7 @@ function liCalc(){
 <script>
 (function(){
 var OW_CONFIG={apiKey:'AIzaSyDn4xc_Z2etlIEVzuNtHcR-2-3B81D2kaU',authDomain:'lifestyle-app-d4bc0.firebaseapp.com',projectId:'lifestyle-app-d4bc0',storageBucket:'lifestyle-app-d4bc0.firebasestorage.app',messagingSenderId:'494296989508',appId:'1:494296989508:web:aa6b3aa501e3f65fcd2111'};
-var OW_KEYS=['proposalTrackerV2','collectionV1','projectionV1','fileStatusProfile','officework_photo','fsMonthsV1','colMonthsV1','misExcelV1'];
+var OW_KEYS=['proposalTrackerV2','collectionV1','projectionV1','fileStatusProfile','officework_photo','fsMonthsV1','colMonthsV1','misExcelV1','scoreCardV1'];
 var owUser=null,owUnsub=null,owApplying=false,owPushTimer=null,owLastSent='';
 function owMsg(t){document.getElementById('owLoginMsg').textContent=t||''}
 function owShowLogin(show){document.getElementById('owLogin').style.display=show?'flex':'none'}
@@ -3282,7 +3388,7 @@ function owApply(payload){
  owApplying=false;owLastSent=payload;
  try{render()}catch(e){}
  try{renderCollection()}catch(e){}
- try{renderProjection()}catch(e){} try{if(window.renderMis)renderMis()}catch(e){} try{if(window.owMonthReload)owMonthReload()}catch(e){}
+ try{renderProjection()}catch(e){} try{if(window.renderMis)renderMis()}catch(e){} try{if(window.renderScore)renderScore()}catch(e){} try{if(window.owMonthReload)owMonthReload()}catch(e){}
  try{loadProfileForm()}catch(e){} try{owSetPhoto()}catch(e){}
 }
 function owStartSync(){
@@ -3304,9 +3410,32 @@ function owStartSync(){
 <script>
 (function(){
  var KEY='ow_view_v1',cur='home',restoring=false,saveT=null;
+ function tblEl(k){
+  if(k==='fs')return document.querySelector('#fsSection .tbl');
+  if(k==='col'){var b=document.getElementById('colBody');return b?b.closest('div'):null}
+  if(k==='mis')return document.getElementById('misTableWrap');
+  if(k==='score')return document.getElementById('scoreTableWrap');
+  return null;
+ }
+ function gather(){
+  var v={sec:cur,scroll:window.scrollY,tbl:{}};
+  try{v.ro=document.getElementById('fRO').value}catch(e){}
+  try{v.status=statusFilter}catch(e){}
+  try{v.card=cardFilter}catch(e){}
+  try{v.colFilter=document.getElementById('colFilter').value}catch(e){}
+  try{v.projFilter=document.getElementById('projFilter').value}catch(e){}
+  try{v.misSel=misSel;v.misSheet=misSheet}catch(e){}
+  try{v.scoreSel=scoreSel;v.scoreOfficer=scoreOfficer}catch(e){}
+  ['fs','col','mis','score'].forEach(function(k){var e=tblEl(k);if(e&&(e.scrollLeft||e.scrollTop))v.tbl[k]=[e.scrollLeft,e.scrollTop]});
+  return v;
+ }
  function save(scroll){
-  try{var v={sec:cur,scroll:(scroll==null?window.scrollY:scroll)};
+  try{var v=gather();if(scroll!=null)v.scroll=scroll;
    localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}
+ }
+ function saveSoon(){
+  if(restoring||saveT)return;
+  saveT=setTimeout(function(){saveT=null;save();},120);
  }
  function track(sec){cur=sec;if(!restoring)save(0);}
  var _show=window.showSection;
@@ -3317,13 +3446,16 @@ function owStartSync(){
  if(_emi)window.openEmiCalc=function(){track('emi');_emi();};
  var _proj=window.openProjection;
  if(_proj)window.openProjection=function(){track('proj');_proj();};
+ var _mis=window.openMis;
+ if(_mis)window.openMis=function(){track('mis');_mis();};
+ var _score=window.openScore;
+ if(_score)window.openScore=function(){track('score');_score();};
  var _home=window.openFromHome;
  if(_home)window.openFromHome=function(type){track(type);return _home(type);};
- window.addEventListener('scroll',function(){
-  if(restoring)return;
-  if(saveT)return;
-  saveT=setTimeout(function(){saveT=null;save();},120);
- },{passive:true});
+ window.addEventListener('scroll',saveSoon,{passive:true});
+ document.addEventListener('scroll',saveSoon,{passive:true,capture:true});
+ document.addEventListener('change',saveSoon,true);
+ document.addEventListener('click',function(){setTimeout(saveSoon,60)},true);
  window.addEventListener('pagehide',function(){if(!restoring)save();});
  document.addEventListener('visibilitychange',function(){if(document.hidden&&!restoring)save();});
 
@@ -3331,17 +3463,51 @@ function owStartSync(){
  var v=null;try{v=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(!v||!v.sec||v.sec==='home'){cur='home';reveal();return;}
  restoring=true;cur=v.sec;
- var done=function(){
+ function applyState(){
+  try{if(v.ro!=null)document.getElementById('fRO').value=v.ro}catch(e){}
+  try{if(v.status!=null){statusFilter=v.status;
+   document.querySelectorAll('[data-status]').forEach(function(b){var on=b.getAttribute('data-status')==v.status;b.style.background=on?'#059669':'#fff';b.style.color=on?'#fff':'#000'});}}catch(e){}
+  try{if(v.card!=null)cardFilter=v.card}catch(e){}
+  try{if(v.projFilter!=null)document.getElementById('projFilter').value=v.projFilter}catch(e){}
+  try{if(v.misSel!=null)misSel=v.misSel;if(v.misSheet)misSheet=v.misSheet}catch(e){}
+  try{if(v.scoreSel!=null)scoreSel=v.scoreSel;if(v.scoreOfficer!=null)scoreOfficer=v.scoreOfficer}catch(e){}
+ }
+ function applyScroll(){
   window.scrollTo(0,v.scroll||0);
+  if(v.tbl)['fs','col','mis','score'].forEach(function(k){
+   var e=tblEl(k);if(e&&v.tbl[k]){e.scrollLeft=v.tbl[k][0];e.scrollTop=v.tbl[k][1]}
+  });
+ }
+ var done=function(){
+  applyScroll();
   var wait=(document.fonts&&document.fonts.ready)?Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,500)})]):Promise.resolve();
-  wait.then(function(){window.scrollTo(0,v.scroll||0);reveal();
-   setTimeout(function(){restoring=false;},50);});
+  var tblWait=Promise.resolve();
+  if(v.sec==='mis'||v.sec==='score'){
+   var wrap=document.getElementById(v.sec==='mis'?'misTableWrap':'scoreTableWrap');
+   tblWait=new Promise(function(res){
+    var t0=Date.now();
+    (function chk(){
+     if((wrap&&wrap.querySelector('table'))||Date.now()-t0>3000)return res();
+     setTimeout(chk,80);
+    })();
+   });
+  }
+  Promise.all([wait,tblWait]).then(function(){
+   try{if(v.colFilter){var cf=document.getElementById('colFilter');
+    if(cf&&cf.value!==v.colFilter){cf.value=v.colFilter;if(cf.value===v.colFilter&&window.renderCollection)renderCollection();}}}catch(e){}
+   applyScroll();reveal();
+   requestAnimationFrame(function(){applyScroll();
+    setTimeout(function(){applyScroll();restoring=false;},60);});
+  });
  };
  try{
+  applyState();
   if(v.sec==='fs'||v.sec==='collection'||v.sec==='profile'){_show(v.sec);done();}
   else if(v.sec==='life'&&_life){_life();done();}
   else if(v.sec==='emi'&&_emi){_emi();done();}
   else if(v.sec==='proj'&&_proj){_proj();done();}
+  else if(v.sec==='mis'&&_mis){_mis();done();}
+  else if(v.sec==='score'&&_score){_score();done();}
   else if((v.sec==='daily'||v.sec==='market')&&_home){
    var pr=_home(v.sec);
    if(pr&&pr.then)pr.then(done,done);else done();
