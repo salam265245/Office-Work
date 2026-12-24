@@ -33,7 +33,7 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 #fsSection header h1{margin:0;font-size:22px}
 #fsSection header p{margin:4px 0 0;font-size:13px}
 #fsSection .wrap{padding:10px}
-#fsSection .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#fsSection .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #fsSection .card{background:#fff;border:2px solid transparent;border-radius:10px;padding:7px 2px;text-align:center;box-shadow:0 1px 4px #0002;cursor:pointer;position:relative;min-width:0}
 #fsSection .card.active{border-color:#059669;background:#ecfdf5}
 #fsSection .card.active:after{content:'✓';position:absolute;top:4px;right:8px;color:#059669;font-weight:900}
@@ -219,10 +219,11 @@ function render(){
  let disbTot=+(list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0)).toFixed(2);
  body.innerHTML=((spill.length?spill.map((d,n)=>rowHtml(d,'',n==0?`<td rowspan="${spill.length}" style="vertical-align:middle;font-weight:800"><span style="font-weight:800;font-size:12px;line-height:1.3">Spill<br>Over</span></td>`:'')).join(''):'')
  +norm.map((d,n)=>rowHtml(d,n+1)).join('')
- +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${tot('applied')}</td><td></td><td></td><td></td><td></td><td></td><td>${tot('offered')}</td><td>${tot('approveAmt')}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${disbTot}</td><td></td><td></td></tr>`:''))
+ +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${list.length}/${tot('applied')} Lac</td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>+d.offered>0).length}/${tot('offered')} Lac</td><td>${list.filter(d=>+d.approveAmt>0).length}/${tot('approveAmt')} Lac</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>d.disb=='Yes').length}/${disbTot} Lac</td><td></td><td></td></tr>`:''))
  ||'<tr><td colspan="21">কোনো ফাইল নেই</td></tr>';
  let cardList=data.filter(d=>matchStatus(d)&&(!fRO.value||d.ro==fRO.value));let sum=k=>cardList.reduce((s,d)=>s+(+d[k]||0),0);let disbList=cardList.filter(d=>d.disb=='Yes');let disbSum=disbList.reduce((s,d)=>s+(+d.approveAmt||0),0);
- let cs=[['all','মোট ফাইল',cardList.length],['applied','Applied',lac(sum('applied'))],['offered','Offered',lac(sum('offered'))],['approve','Approved',lac(sum('approveAmt'))],['disb','Disbursement',lac(disbSum)+' ('+disbList.length+' টি)'],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি'],['decline','Decline',cardList.filter(d=>d.decline=='Yes').length+' টি']];
+ let fmt=(c,a)=>c+'/'+(+a.toFixed(2))+' Lac';let decList=cardList.filter(d=>d.decline=='Yes');
+let cs=[['all','মোট ফাইল',fmt(cardList.length,sum('applied'))],['offered','Offered',fmt(cardList.filter(d=>+d.offered>0).length,sum('offered'))],['approve','Approved',fmt(cardList.filter(d=>+d.approveAmt>0).length,sum('approveAmt'))],['disb','Disbursement',fmt(disbList.length,disbSum)],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি'],['decline','Decline',fmt(decList.length,decList.reduce((s,d)=>s+(+d.applied||0),0))]];
  cards.innerHTML=cs.map(x=>`<div class="card ${cardFilter==x[0]?'active':''}" onclick="cardClick('${x[0]}')"><b>${x[2]}</b><span>${x[1]}</span></div>`).join('');
 }
 function numPrompt(label,cur,cb){
@@ -435,7 +436,7 @@ async function makePdf(){
  let rows=[...spill.map((d,n)=>{let o=mkRow(d,'');if(n==0)o.spillSpan=spill.length;else o.spillSkip=1;return o}),...norm.map((d,n)=>mkRow(d,n+1))];
  let tot=k=>+(list.reduce((a,d)=>a+(+d[k]||0),0)).toFixed(2);
  let disbTot=+(list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0)).toFixed(2);
- if(list.length)rows.push({total:1,r:[norm.length,'Total','',tot('applied'),'','','','','',tot('offered'),tot('approveAmt'),'','','','','','','',disbTot,'']});
+ if(list.length)rows.push({total:1,r:[norm.length,'Total','',list.length+'/'+tot('applied')+' Lac','','','','','',list.filter(d=>+d.offered>0).length+'/'+tot('offered')+' Lac',list.filter(d=>+d.approveAmt>0).length+'/'+tot('approveAmt')+' Lac','','','','','','','',list.filter(d=>d.disb=='Yes').length+'/'+disbTot+' Lac','']});
  let wrap=document.createElement('div');
  wrap.style.cssText='position:fixed;left:-10000px;top:0;width:1680px;background:#fff;padding:16px;font-family:system-ui,Arial,sans-serif';
  wrap.innerHTML='<div style="text-align:center;font-size:26px;font-weight:800;margin-bottom:12px">File Status</div>'
