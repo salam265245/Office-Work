@@ -78,7 +78,31 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 #fsSection .sheet td{border:1px solid #94a3b8;padding:4px 3px;text-align:center;white-space:nowrap;background:#fff}
 #fsSection .sheet td:nth-child(2){text-align:left;font-weight:700}
 #fsSection .sheet tr.done td{background:#ffff00}
-@media print{@page{size:landscape;margin:6mm}body>*{display:none!important}#pdfModal{display:block!important;position:static;overflow:visible;padding:0}#pdfModal .bar{display:none!important}.sheet{overflow:visible;border:0}.sheet table{min-width:0;font-size:8px}}</style></head>
+@media print{@page{size:landscape;margin:6mm}body>*{display:none!important}#pdfModal{display:block!important;position:static;overflow:visible;padding:0}#pdfModal .bar{display:none!important}.sheet{overflow:visible;border:0}.sheet table{min-width:0;font-size:8px}}</style><style id="owResponsive">
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}
+img,video,canvas,svg{max-width:100%}
+#homeSection,#collectionSection,#profileSection,#projSection,#misSection,#scoreSection,#rmSection,#emiSection,#lifeSection{width:100%}
+#fsSection .wrap{width:100%;max-width:1400px;margin:0 auto}
+#fsSection .box{width:calc(100% - 24px)}
+@media (min-width:700px){
+#homeSection,#profileSection,#projSection,#rmSection,#emiSection,#lifeSection{max-width:860px!important}
+#collectionSection,#misSection,#scoreSection{max-width:min(1240px,97vw)!important}
+#fsSection .cards{grid-template-columns:repeat(6,1fr)}
+#fsSection .wrap{padding:16px}
+}
+@media (max-width:380px){
+#homeSection,#collectionSection,#profileSection,#projSection,#misSection,#scoreSection,#rmSection,#emiSection,#lifeSection{padding:10px!important}
+#fsSection .wrap{padding:8px}
+#fsSection .card b{font-size:11.5px}
+#bottomNav button{font-size:11px!important}
+}
+#fsSection .tbl{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y;scroll-behavior:auto;will-change:scroll-position}
+#fsSection .tbl th{transform:translateZ(0)}
+#fsSection .tbl th.pname,#fsSection .tbl td.pname{transform:translateZ(0);backface-visibility:hidden}
+#fsSection .card{box-shadow:none;border:1px solid #e2e8f0}
+</style>
+</head>
 <body>
 <!-- ============================================================
   Daily Routine এবং Market Survey কার্ডের যাবতীয় কোড
