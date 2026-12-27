@@ -88,7 +88,7 @@ img,video,canvas,svg{max-width:100%}
 @media (min-width:700px){
 #homeSection,#profileSection,#projSection,#rmSection,#emiSection,#lifeSection{max-width:860px!important}
 #collectionSection,#misSection,#scoreSection{max-width:min(1240px,97vw)!important}
-#fsSection .cards{grid-template-columns:repeat(6,1fr)}
+
 #fsSection .wrap{padding:16px}
 }
 @media (max-width:380px){
@@ -103,6 +103,11 @@ img,video,canvas,svg{max-width:100%}
 #fsSection .card{box-shadow:none;border:1px solid #e2e8f0}
 #fsSection .tbl{scroll-padding-bottom:80px}
 #fsSection .tbl table{margin-bottom:80px}
+#fsSection .cards{grid-template-columns:repeat(12,1fr)}
+#fsSection .card{grid-column:span 3;padding:7px 1px}
+#fsSection .card:nth-child(n+5){grid-column:span 4}
+#fsSection .card b{font-size:11.5px;white-space:nowrap}
+#fsSection .card span{font-size:9.5px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -234,8 +239,8 @@ function cardClick(k){cardFilter=(cardFilter==k?'':k);render()}
 let statusFilter='';
 function setStatusFilter(v){statusFilter=v;document.querySelectorAll('[data-status]').forEach(b=>{let on=b.getAttribute('data-status')==v;b.style.background=on?'#059669':'#fff';b.style.color=on?'#fff':'#000'});render()}
 function matchStatus(d){let v=statusFilter;if(v=='approved')return +d.approveAmt>0;if(v=='disb')return d.disb=='Yes';return true}
-function matchCard(d){if(!cardFilter||cardFilter=='all')return true;if(cardFilter=='applied')return +d.applied>0;if(cardFilter=='offered')return +d.offered>0;if(cardFilter=='approve')return +d.approveAmt>0;if(cardFilter=='disb')return d.disb=='Yes';if(cardFilter=='query')return d.crmQuery=='Yes'||d.rocQuery=='Yes';if(cardFilter=='decline')return d.decline=='Yes';return true}
-const labels={all:'সব ফাইল দেখাচ্ছে',applied:'Applied Amt আছে এমন ফাইল দেখাচ্ছে',offered:'Offered Amt আছে এমন ফাইল দেখাচ্ছে',approve:'Approve হয়েছে এমন ফাইল দেখাচ্ছে',disb:'Disbursement এমন ফাইল দেখাচ্ছে',query:'Query এমন ফাইল দেখাচ্ছে',decline:'Decline এমন ফাইল দেখাচ্ছে'};
+function matchCard(d){if(!cardFilter||cardFilter=='all')return true;if(cardFilter=='applied')return +d.applied>0;if(cardFilter=='offered')return +d.offered>0;if(cardFilter=='approve')return +d.approveAmt>0;if(cardFilter=='disb')return d.disb=='Yes';if(cardFilter=='query')return d.crmQuery=='Yes'||d.rocQuery=='Yes';if(cardFilter=='decline')return d.decline=='Yes';if(cardFilter=='notdisb')return +d.approveAmt>0&&d.disb!='Yes';return true}
+const labels={all:'সব ফাইল দেখাচ্ছে',applied:'Applied Amt আছে এমন ফাইল দেখাচ্ছে',offered:'Offered Amt আছে এমন ফাইল দেখাচ্ছে',approve:'Approve হয়েছে এমন ফাইল দেখাচ্ছে',disb:'Disbursement এমন ফাইল দেখাচ্ছে',query:'Query এমন ফাইল দেখাচ্ছে',decline:'Decline এমন ফাইল দেখাচ্ছে',notdisb:'Approved হয়েছে কিন্তু Disbursement হয়নি এমন ফাইল দেখাচ্ছে'};
 function render(){
  let qv='',list=data.map((d,i)=>({...d,i})).filter(d=>matchCard(d)&&matchStatus(d)&&d.name.toLowerCase().includes(qv)&&(!fRO.value||d.ro==fRO.value));
  status.textContent=cardFilter?('✓ '+labels[cardFilter]+' ('+list.length+' টি) — সব দেখতে কার্ডে আবার ক্লিক করুন'):'';
@@ -248,8 +253,8 @@ function render(){
  +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${list.length}/${tot('applied')} Lac</td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>+d.offered>0).length}/${tot('offered')} Lac</td><td>${list.filter(d=>+d.approveAmt>0).length}/${tot('approveAmt')} Lac</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>d.disb=='Yes').length}/${disbTot} Lac</td><td></td><td></td></tr>`:''))
  ||'<tr><td colspan="21">কোনো ফাইল নেই</td></tr>';
  let cardList=data.filter(d=>matchStatus(d)&&(!fRO.value||d.ro==fRO.value));let sum=k=>cardList.reduce((s,d)=>s+(+d[k]||0),0);let disbList=cardList.filter(d=>d.disb=='Yes');let disbSum=disbList.reduce((s,d)=>s+(+d.approveAmt||0),0);
- let fmt=(c,a)=>c+'/'+(+a.toFixed(2))+' Lac';let decList=cardList.filter(d=>d.decline=='Yes');
-let cs=[['all','মোট ফাইল',fmt(cardList.length,sum('applied'))],['offered','Offered',fmt(cardList.filter(d=>+d.offered>0).length,sum('offered'))],['approve','Approved',fmt(cardList.filter(d=>+d.approveAmt>0).length,sum('approveAmt'))],['disb','Disbursement',fmt(disbList.length,disbSum)],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি'],['decline','Decline',fmt(decList.length,decList.reduce((s,d)=>s+(+d.applied||0),0))]];
+ let fmt=(c,a)=>c+'/'+(+a.toFixed(2))+' Lac';let decList=cardList.filter(d=>d.decline=='Yes');let ndList=cardList.filter(d=>+d.approveAmt>0&&d.disb!='Yes');
+let cs=[['all','মোট ফাইল',fmt(cardList.length,sum('applied'))],['offered','Offered',fmt(cardList.filter(d=>+d.offered>0).length,sum('offered'))],['approve','Approved',fmt(cardList.filter(d=>+d.approveAmt>0).length,sum('approveAmt'))],['disb','Disbursement',fmt(disbList.length,disbSum)],['notdisb','Not Disbursement',fmt(ndList.length,ndList.reduce((s,d)=>s+(+d.approveAmt||0),0))],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি'],['decline','Decline',fmt(decList.length,decList.reduce((s,d)=>s+(+d.applied||0),0))]];
  cards.innerHTML=cs.map(x=>`<div class="card ${cardFilter==x[0]?'active':''}" onclick="cardClick('${x[0]}')"><b>${x[2]}</b><span>${x[1]}</span></div>`).join('');
 }
 function numPrompt(label,cur,cb){
