@@ -547,7 +547,7 @@ render();
 <div id="misTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div>
 </div>
 <script>
-var misWb=null,misSheet='',misSel=-1;
+var misWb=null,misSheet='',misSel=-1,misFilter='all';
 function misListData(){try{var d=JSON.parse(localStorage.getItem('misExcelV1')||'null');if(!d)return[];return Array.isArray(d)?d:[d]}catch(e){return[]}}
 function misSaveList(a){localStorage.setItem('misExcelV1',JSON.stringify(a))}
 function misCur(){var a=misListData();if(!a.length)return null;if(misSel<0||misSel>=a.length)misSel=a.length-1;return a[misSel]}
@@ -565,7 +565,7 @@ function misUpload(inp){
  };
  r.readAsDataURL(f);
 }
-function misPick(i){misSel=i;misWb=null;misSheet='';renderMis()}
+function misPick(i){misSel=i;misWb=null;misSheet='';misFilter='all';renderMis()}
 function misDelete(i){
  var a=misListData();if(!a[i])return;
  if(!confirm('"'+a[i].name+'" ফাইলটা Delete করবেন?'))return;
@@ -597,20 +597,64 @@ function renderMis(){
 function misDraw(){
  var d=misCur();if(!d||!misWb)return;
  document.getElementById('misInfo').innerHTML='📄 '+misEsc(d.name)+' &nbsp;•&nbsp; আপলোড: '+misEsc(d.date);
- document.getElementById('misSheets').innerHTML=misWb.SheetNames.map(function(n){
-  var on=n===misSheet;
-  return '<button onclick="misSheet=\''+n.replace(/'/g,"\'")+'\';misDraw()" style="padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;border:1px solid '+(on?'#059669':'#E8E6DC')+';background:'+(on?'#059669':'#fff')+';color:'+(on?'#fff':'#000')+'">'+misEsc(n)+'</button>';
- }).join('');
+ var single=misWb.SheetNames.length===1;
+ if(single){
+  var fb=[['all',misSheet],['zero','Zero'],['xx','XX'],['higher','Higher'],['salam','A. Salam'],['robiul','Robiul'],['bhabotos','Bhabotos'],['kawsar','Kawsar']];
+  document.getElementById('misSheets').innerHTML=fb.map(function(x){
+   var on=misFilter===x[0];
+   return '<button onclick="misFilter=\''+x[0]+'\';misDraw()" style="padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;border:1px solid '+(on?'#059669':'#E8E6DC')+';background:'+(on?'#059669':'#fff')+';color:'+(on?'#fff':'#000')+'">'+misEsc(x[1])+'</button>';
+  }).join('');
+ }else{
+  document.getElementById('misSheets').innerHTML=misWb.SheetNames.map(function(n){
+   var on=n===misSheet;
+   return '<button onclick="misSheet=\''+n.replace(/'/g,"\'")+'\';misDraw()" style="padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;border:1px solid '+(on?'#059669':'#E8E6DC')+';background:'+(on?'#059669':'#fff')+';color:'+(on?'#fff':'#000')+'">'+misEsc(n)+'</button>';
+  }).join('');
+ }
  var rows=XLSX.utils.sheet_to_json(misWb.Sheets[misSheet],{header:1,raw:false,defval:''});
+ if(single&&misFilter!=='all'&&rows.length){
+  var hd=rows[0].map(function(c){return String(c).toLowerCase()});
+  var dpdCol=hd.findIndex(function(c){return c.indexOf('dpd')>=0});
+  var mpsoCol=hd.findIndex(function(c){return c.indexOf('mpso')>=0});
+  rows=rows.filter(function(row,ri){
+   if(ri===0)return true;
+   var v=dpdCol>=0?String(row[dpdCol]==null?'':row[dpdCol]).trim().toUpperCase():'';
+   var isZero=(v==='0'||v==='0.0'),isX=(v==='X');
+   if(misFilter==='zero')return isZero;
+   if(misFilter==='xx')return isX;
+   if(misFilter==='higher')return !isZero&&!isX;
+   if(mpsoCol<0)return false;
+   var nm=String(row[mpsoCol]||'');
+   if(misFilter==='salam')return /salam/i.test(nm);
+   if(misFilter==='robiul')return /robiul/i.test(nm);
+   if(misFilter==='bhabotos')return /bhabotos/i.test(nm);
+   if(misFilter==='kawsar')return /kawsar/i.test(nm);
+   return true;
+  });
+ }
+ var hdr=(rows[0]||[]).map(function(c){return String(c).toLowerCase()});
+ var loanCol=hdr.findIndex(function(c){return c.indexOf('loan')>=0&&c.indexOf('a/c')>=0});
+ var nameCol=hdr.findIndex(function(c){return c.indexOf('account name')>=0});
+ var marks=d.marks||{};
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
  rows.forEach(function(row,ri){
-  html+='<tr>'+row.map(function(c){
+  var key=ri>0&&loanCol>=0?String(row[loanCol]||'').trim():'';
+  var marked=!!(key&&marks[key]);
+  html+='<tr>'+row.map(function(c,ci){
    var st='border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;';
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
+   else if(marked)st+='background:#FFFF00;';
+   if(ri>0&&ci===nameCol&&key)return '<td onclick="misToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>';
    return '<td style="'+st+'">'+misEsc(c)+'</td>';
   }).join('')+'</tr>';
  });
- document.getElementById('misTableWrap').innerHTML=html+'</table>';
+ var wrap=document.getElementById('misTableWrap'),st2=wrap.scrollTop,sl2=wrap.scrollLeft;
+ wrap.innerHTML=html+'</table>';wrap.scrollTop=st2;wrap.scrollLeft=sl2;
+}
+function misToggleMark(key){
+ var a=misListData();if(!a.length)return;if(misSel<0||misSel>=a.length)misSel=a.length-1;
+ if(!a[misSel].marks)a[misSel].marks={};
+ if(a[misSel].marks[key])delete a[misSel].marks[key];else a[misSel].marks[key]=1;
+ misSaveList(a);misDraw();
 }
 </script>
 
