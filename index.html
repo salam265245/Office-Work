@@ -140,7 +140,7 @@ tick();setInterval(tick,1000);})();
 <button onclick="openFromHome('daily')" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🗓️<br>Daily Routine</button>
 <button onclick="openFromHome('market')" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏪<br>Market Survey</button>
 <button onclick="openEmiCalc()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏦<br>EMI Calculator</button>
-<button onclick="openLifeInsurance()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🛡️<br>Life Insurance</button><button onclick="openProjection()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🎯<br>Projection</button><button onclick="openMis()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📊<br>MIS</button><button onclick="openScore()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏆<br>Score Card</button><button onclick="openZero()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">0️⃣<br>Zero DPD</button>
+<button onclick="openLifeInsurance()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🛡️<br>Life Insurance</button><button onclick="openProjection()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🎯<br>Projection</button><button onclick="openMis()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📊<br>MIS</button><button onclick="openScore()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏆<br>Score Card</button><button onclick="dpdMode='zero';zeroOfficer='';openZero()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">0️⃣<br>Zero DPD</button><button onclick="openHigher()" style="grid-column:1/-1;background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📈<br>Higher DPD Collection</button>
 </div></div>
 <div id="collectionSection" style="display:none;max-width:1100px;margin:0 auto;padding:14px">
 <div style="display:flex;gap:8px;flex-wrap:nowrap;align-items:center;margin-bottom:10px"><select id="colMonthSel" onchange="colMonthChange(this.value)" style="flex:1;min-width:0;padding:10px;border:1px solid #E8E6DC;border-radius:12px;font-weight:800;background:#fff"></select><button onclick="colNewMonth()" style="padding:10px 16px;border:0;border-radius:999px;background:#065f46;color:#fff;font-weight:800;white-space:nowrap">🗓️ নতুন মাস</button></div>
@@ -634,7 +634,8 @@ function misDraw(){
  var hdr=(rows[0]||[]).map(function(c){return String(c).toLowerCase()});
  var loanCol=hdr.findIndex(function(c){return c.indexOf('loan')>=0&&c.indexOf('a/c')>=0});
  var nameCol=hdr.findIndex(function(c){return c.indexOf('account name')>=0});
- var marks=d.marks||{};
+ var colCol=hdr.findIndex(function(c){return c.trim()==='collection'});
+ var marks=d.marks||{},colEdit=d.colEdit||{};
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
  rows.forEach(function(row,ri){
   var key=ri>0&&loanCol>=0?String(row[loanCol]||'').trim():'';
@@ -644,11 +645,17 @@ function misDraw(){
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
    else if(marked)st+='background:#FFFF00;';
    if(ri>0&&ci===nameCol&&key)return '<td onclick="misToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>';
+   if(ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;return '<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="misColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
    return '<td style="'+st+'">'+misEsc(c)+'</td>';
   }).join('')+'</tr>';
  });
  var wrap=document.getElementById('misTableWrap'),st2=wrap.scrollTop,sl2=wrap.scrollLeft;
  wrap.innerHTML=html+'</table>';wrap.scrollTop=st2;wrap.scrollLeft=sl2;
+}
+function misColEdit(key,val){
+ var a=misListData();if(!a.length)return;if(misSel<0||misSel>=a.length)misSel=a.length-1;
+ if(!a[misSel].colEdit)a[misSel].colEdit={};
+ a[misSel].colEdit[key]=String(val).trim();misSaveList(a);
 }
 function misToggleMark(key){
  var a=misListData();if(!a.length)return;if(misSel<0||misSel>=a.length)misSel=a.length-1;
@@ -3009,14 +3016,16 @@ function renderEmi(){document.getElementById('emiSection').innerHTML=renderEmiCa
 <div id="zeroSection" style="display:none;max-width:1100px;margin:0 auto;padding:14px">
 <div style="display:flex;align-items:center;gap:10px;margin:4px 0 10px">
 <button onclick="showSection('home')" style="background:#E8F5E9;color:#1B5E20;border:1px solid #C8E6C9;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;white-space:nowrap">← Go Back</button>
-<div style="font-weight:800;font-size:17px">0️⃣ Zero DPD</div></div>
+<div id="zeroTitle" style="font-weight:800;font-size:17px">0️⃣ Zero DPD</div></div>
 <div id="zeroInfo" style="font-size:14px;font-weight:700;color:#8B7355;margin-bottom:10px"></div>
 <div id="zeroBtns" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
 <div id="zeroTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div>
 </div>
 <script>
-var zeroOfficer='',zeroWb=null,zeroFileIdx=-1;
+var zeroOfficer='',zeroWb=null,zeroFileIdx=-1,dpdMode='zero';
+function openHigher(){dpdMode='higher';zeroOfficer='';openZero()}
 function openZero(){
+ document.getElementById('zeroTitle').textContent=dpdMode==='higher'?'📈 Higher DPD Collection':'0️⃣ Zero DPD';
  ['homeSection','rmSection','emiSection','lifeSection','fsSection','collectionSection','profileSection','projSection','scoreSection','misSection'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
  document.getElementById('zeroSection').style.display='block';window.scrollTo(0,0);renderZero();
 }
@@ -3041,8 +3050,17 @@ function zeroDraw(){
   var on=zeroOfficer===x[0];
   return '<button onclick="zeroOfficer=\''+x[0]+'\';zeroDraw()" style="padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;border:1px solid '+(on?'#059669':'#E8E6DC')+';background:'+(on?'#059669':'#fff')+';color:'+(on?'#fff':'#000')+'">'+x[1]+'</button>';
  }).join('');
- var sheet=zeroWb.SheetNames.find(function(n){return /^zero$/i.test(n.trim())})||zeroWb.SheetNames.find(function(n){return /bhandaria/i.test(n)})||zeroWb.SheetNames[0];
- var rows=XLSX.utils.sheet_to_json(zeroWb.Sheets[sheet],{header:1,raw:false,defval:''});
+ var sheet=null,rows=null;
+ for(var si=0;si<zeroWb.SheetNames.length;si++){
+  var cand=XLSX.utils.sheet_to_json(zeroWb.Sheets[zeroWb.SheetNames[si]],{header:1,raw:false,defval:''});
+  if(!cand.length)continue;
+  var chd=cand[0].map(function(c){return String(c).toLowerCase()});
+  if(chd.some(function(c){return c.indexOf('mpso')>=0})&&chd.some(function(c){return c.indexOf('dpd')>=0})){sheet=zeroWb.SheetNames[si];rows=cand;break}
+ }
+ if(!rows){
+  sheet=zeroWb.SheetNames.find(function(n){return /^zero$/i.test(n.trim())})||zeroWb.SheetNames.find(function(n){return /bhandaria/i.test(n)})||zeroWb.SheetNames[0];
+  rows=XLSX.utils.sheet_to_json(zeroWb.Sheets[sheet],{header:1,raw:false,defval:''});
+ }
  if(!rows.length){document.getElementById('zeroTableWrap').innerHTML='';return}
  var hd=rows[0].map(function(c){return String(c).toLowerCase()});
  var dpdCol=hd.findIndex(function(c){return c.indexOf('dpd')>=0});
@@ -3052,11 +3070,12 @@ function zeroDraw(){
  var isZeroSheet=/^zero$/i.test(sheet.trim());
  rows=rows.filter(function(row,ri){
   if(ri===0)return true;
-  if(!isZeroSheet&&dpdCol>=0){var v=String(row[dpdCol]==null?'':row[dpdCol]).trim().toUpperCase();if(!(v==='0'||v==='0.0'))return false}
-  if(zeroOfficer&&mpsoCol>=0){var nm=String(row[mpsoCol]||'');return new RegExp(zeroOfficer,'i').test(nm)}
+  if(dpdCol>=0){var v=String(row[dpdCol]==null?'':row[dpdCol]).trim().toUpperCase();var isZ=(v==='0'||v==='0.0'),isX=(v==='X');if(dpdMode==='zero'&&!isZ)return false;if(dpdMode==='higher'&&(isZ||isX))return false}
+  if(zeroOfficer){var nm=mpsoCol>=0?String(row[mpsoCol]||''):row.join(' ');return new RegExp(zeroOfficer,'i').test(nm)}
   return true;
  });
- var marks=d.marks||{};
+ var marks=d.marks||{},colEdit=d.colEdit||{};
+ var colCol=hd.findIndex(function(c){return c.trim()==='collection'});
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
  rows.forEach(function(row,ri){
   var key=ri>0&&loanCol>=0?String(row[loanCol]||'').trim():'';
@@ -3066,11 +3085,17 @@ function zeroDraw(){
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
    else if(marked)st+='background:#FFFF00;';
    if(ri>0&&ci===nameCol&&key)return '<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>';
+   if(dpdMode==='higher'&&ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;return '<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="zeroColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
    return '<td style="'+st+'">'+misEsc(c)+'</td>';
   }).join('')+'</tr>';
  });
  var wrap=document.getElementById('zeroTableWrap'),st2=wrap.scrollTop,sl2=wrap.scrollLeft;
  wrap.innerHTML=html+'</table>';wrap.scrollTop=st2;wrap.scrollLeft=sl2;
+}
+function zeroColEdit(key,val){
+ var a=misListData();if(!a[zeroFileIdx])return;
+ if(!a[zeroFileIdx].colEdit)a[zeroFileIdx].colEdit={};
+ a[zeroFileIdx].colEdit[key]=String(val).trim();misSaveList(a);
 }
 function zeroToggleMark(key){
  var a=misListData();if(!a[zeroFileIdx])return;
