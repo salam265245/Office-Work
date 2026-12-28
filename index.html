@@ -3523,6 +3523,7 @@ var OW_KEYS=['proposalTrackerV2','collectionV1','projectionV1','fileStatusProfil
 var owUser=null,owUnsub=null,owApplying=false,owPushTimer=null,owLastSent='';
 function owMsg(t){document.getElementById('owLoginMsg').textContent=t||''}
 function owShowLogin(show){document.getElementById('owLogin').style.display=show?'flex':'none'}
+window.owShowLogin=owShowLogin;
 if(localStorage.getItem('officework_uid'))owShowLogin(false);
 function owLoadSdk(){
  if(window.firebase&&firebase.SDK_VERSION&&firebase.auth)return Promise.resolve();
