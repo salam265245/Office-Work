@@ -671,7 +671,7 @@ function misDraw(){
    var st='border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;';
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
    else if(marked)st+='background:#FFFF00;';
-   if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0&&!marked?'background:#fff;':'');
+   if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0&&!marked?'background:#fff;':'')+'width:110px;min-width:110px;max-width:110px;white-space:normal;word-break:break-word;line-height:1.35;';
    if(ri>0&&ci===nameCol&&key)return '<td onclick="misToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>';
    if(ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;return '<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="misColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
    return '<td style="'+st+'">'+misEsc(c)+'</td>';
@@ -775,7 +775,7 @@ function scoreDraw(){
   html+='<tr>'+row.map(function(c,ci){
    var st='border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;';
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
-   if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0?'background:#fff;':'');
+   if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0?'background:#fff;':'')+'width:110px;min-width:110px;max-width:110px;white-space:normal;word-break:break-word;line-height:1.35;';
    return '<td style="'+st+'">'+misEsc(c)+'</td>';
   }).join('')+'</tr>';
  });
@@ -3137,7 +3137,7 @@ function zeroDraw(){
    var st='border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;';
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
    else if(marked)st+='background:#FFFF00;';
-   if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0&&!marked?'background:#fff;':'');
+   if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0&&!marked?'background:#fff;':'')+'width:110px;min-width:110px;max-width:110px;white-space:normal;word-break:break-word;line-height:1.35;';
    if(ri>0&&ci===nameCol&&key)return '<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>';
    if(dpdMode==='higher'&&ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;return '<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="zeroColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
    return '<td style="'+st+'">'+misEsc(c)+'</td>';
