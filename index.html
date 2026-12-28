@@ -565,6 +565,7 @@ render();
 <div id="misList" style="margin-bottom:10px"></div>
 <div id="misInfo" style="font-size:14px;font-weight:700;color:#8B7355;margin-bottom:10px"></div>
 <div id="misSheets" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+<div id="misCount" style="font-size:16px;font-weight:800;color:#1B5E20;background:#E8F5E9;border:1px solid #C8E6C9;border-radius:12px;padding:10px 12px;margin-bottom:10px;text-align:center"></div>
 <input id="misSearch" type="search" placeholder="🔍 Account Name লিখে খুঁজুন" oninput="misSearchChange(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #E8E6DC;border-radius:12px;font-size:14px;font-weight:700;background:#fff;margin-bottom:10px;outline:none">
 <div id="misTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div>
 </div>
@@ -658,6 +659,8 @@ function misDraw(){
  var loanCol=hdr.findIndex(function(c){return c.indexOf('loan')>=0&&c.indexOf('a/c')>=0});
  var nameCol=hdr.findIndex(function(c){return c.indexOf('account name')>=0});
  var colCol=hdr.findIndex(function(c){return c.trim()==='collection'});
+ var _mk=d.marks||{},_tot=Math.max(0,rows.length-1),_done=rows.slice(1).filter(function(r){return loanCol>=0&&_mk[String(r[loanCol]||'').trim()]}).length;
+ document.getElementById('misCount').textContent='Collection: মোট '+_tot+'টা • হয়েছে '+_done+'টা • বাকি '+(_tot-_done)+'টা';
  if(misSearch&&nameCol>=0)rows=rows.filter(function(row,ri){return ri===0||String(row[nameCol]||'').toLowerCase().indexOf(misSearch)>=0});
  var marks=d.marks||{},colEdit=d.colEdit||{};
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
@@ -3046,6 +3049,7 @@ function renderEmi(){document.getElementById('emiSection').innerHTML=renderEmiCa
 <div id="zeroTitle" style="font-weight:800;font-size:17px">📈 Zero DPD</div></div>
 <div id="zeroInfo" style="font-size:14px;font-weight:700;color:#8B7355;margin-bottom:10px"></div>
 <div id="zeroBtns" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+<div id="zeroCount" style="font-size:16px;font-weight:800;color:#1B5E20;background:#E8F5E9;border:1px solid #C8E6C9;border-radius:12px;padding:10px 12px;margin-bottom:10px;text-align:center"></div>
 <input id="zeroSearch" type="search" placeholder="🔍 Account Name লিখে খুঁজুন" oninput="zeroSearchChange(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #E8E6DC;border-radius:12px;font-size:14px;font-weight:700;background:#fff;margin-bottom:10px;outline:none">
 <div id="zeroTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div>
 </div>
@@ -3120,6 +3124,8 @@ function zeroDraw(){
   }
   return true;
  });
+ var _zk=d.marks||{},_ztot=Math.max(0,rows.length-1),_zdone=rows.slice(1).filter(function(r){return loanCol>=0&&_zk[String(r[loanCol]||'').trim()]}).length;
+ var _zc=document.getElementById('zeroCount');_zc.style.display=dpdMode==='zero'?'':'none';_zc.textContent='Collection: মোট '+_ztot+'টা • হয়েছে '+_zdone+'টা • বাকি '+(_ztot-_zdone)+'টা';
  if(zeroSearch&&nameCol>=0)rows=rows.filter(function(row,ri){return ri===0||String(row[nameCol]||'').toLowerCase().indexOf(zeroSearch)>=0});
  var marks=d.marks||{},colEdit=d.colEdit||{};
  var colCol=hd.findIndex(function(c){return c.trim()==='collection'});
