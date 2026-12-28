@@ -769,7 +769,7 @@ function scoreDraw(){
  }).join('');
  var sel=SCORE_OFFICERS.filter(function(o){return o[0]===scoreOfficer})[0];
  var show=(sel&&sel[3]&&idx>=0)?body.filter(function(r){return sel[3].test(String(r[idx]||''))}):body;
- var nameCol=header.findIndex(function(c){return String(c).toLowerCase().indexOf('account name')>=0});
+ var nameCol=header.findIndex(function(c){return String(c).toLowerCase().replace(/\s+/g,'').indexOf('accountname')>=0});
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
  [header].concat(show).forEach(function(row,ri){
   html+='<tr>'+row.map(function(c,ci){
