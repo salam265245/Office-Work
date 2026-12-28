@@ -565,10 +565,12 @@ render();
 <div id="misList" style="margin-bottom:10px"></div>
 <div id="misInfo" style="font-size:14px;font-weight:700;color:#8B7355;margin-bottom:10px"></div>
 <div id="misSheets" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+<input id="misSearch" type="search" placeholder="🔍 Account Name লিখে খুঁজুন" oninput="misSearchChange(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #E8E6DC;border-radius:12px;font-size:14px;font-weight:700;background:#fff;margin-bottom:10px;outline:none">
 <div id="misTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div>
 </div>
 <script>
-var misWb=null,misSheet='',misSel=-1,misFilter='all';
+var misWb=null,misSheet='',misSel=-1,misFilter='all',misSearch='';
+function misSearchChange(v){misSearch=String(v||'').trim().toLowerCase();misDraw()}
 function misListData(){try{var d=JSON.parse(localStorage.getItem('misExcelV1')||'null');if(!d)return[];return Array.isArray(d)?d:[d]}catch(e){return[]}}
 function misSaveList(a){localStorage.setItem('misExcelV1',JSON.stringify(a))}
 function misCur(){var a=misListData();if(!a.length)return null;if(misSel<0||misSel>=a.length)misSel=a.length-1;return a[misSel]}
@@ -656,6 +658,7 @@ function misDraw(){
  var loanCol=hdr.findIndex(function(c){return c.indexOf('loan')>=0&&c.indexOf('a/c')>=0});
  var nameCol=hdr.findIndex(function(c){return c.indexOf('account name')>=0});
  var colCol=hdr.findIndex(function(c){return c.trim()==='collection'});
+ if(misSearch&&nameCol>=0)rows=rows.filter(function(row,ri){return ri===0||String(row[nameCol]||'').toLowerCase().indexOf(misSearch)>=0});
  var marks=d.marks||{},colEdit=d.colEdit||{};
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
  rows.forEach(function(row,ri){
@@ -665,6 +668,7 @@ function misDraw(){
    var st='border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;';
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
    else if(marked)st+='background:#FFFF00;';
+   if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0&&!marked?'background:#fff;':'');
    if(ri>0&&ci===nameCol&&key)return '<td onclick="misToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>';
    if(ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;return '<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="misColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
    return '<td style="'+st+'">'+misEsc(c)+'</td>';
@@ -762,11 +766,13 @@ function scoreDraw(){
  }).join('');
  var sel=SCORE_OFFICERS.filter(function(o){return o[0]===scoreOfficer})[0];
  var show=(sel&&sel[3]&&idx>=0)?body.filter(function(r){return sel[3].test(String(r[idx]||''))}):body;
+ var nameCol=header.findIndex(function(c){return String(c).toLowerCase().indexOf('account name')>=0});
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
  [header].concat(show).forEach(function(row,ri){
-  html+='<tr>'+row.map(function(c){
+  html+='<tr>'+row.map(function(c,ci){
    var st='border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;';
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
+   if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0?'background:#fff;':'');
    return '<td style="'+st+'">'+misEsc(c)+'</td>';
   }).join('')+'</tr>';
  });
@@ -3040,10 +3046,12 @@ function renderEmi(){document.getElementById('emiSection').innerHTML=renderEmiCa
 <div id="zeroTitle" style="font-weight:800;font-size:17px">📈 Zero DPD</div></div>
 <div id="zeroInfo" style="font-size:14px;font-weight:700;color:#8B7355;margin-bottom:10px"></div>
 <div id="zeroBtns" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+<input id="zeroSearch" type="search" placeholder="🔍 Account Name লিখে খুঁজুন" oninput="zeroSearchChange(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #E8E6DC;border-radius:12px;font-size:14px;font-weight:700;background:#fff;margin-bottom:10px;outline:none">
 <div id="zeroTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div>
 </div>
 <script>
-var zeroOfficer='',zeroWb=null,zeroFileIdx=-1,dpdMode='zero';
+var zeroOfficer='',zeroWb=null,zeroFileIdx=-1,dpdMode='zero',zeroSearch='';
+function zeroSearchChange(v){zeroSearch=String(v||'').trim().toLowerCase();zeroDraw()}
 function openHigher(){dpdMode='higher';zeroOfficer='';openZero()}
 function openZero(){
  document.getElementById('zeroTitle').textContent=dpdMode==='higher'?'📈 Higher DPD Collection':'📈 Zero DPD';
@@ -3112,6 +3120,7 @@ function zeroDraw(){
   }
   return true;
  });
+ if(zeroSearch&&nameCol>=0)rows=rows.filter(function(row,ri){return ri===0||String(row[nameCol]||'').toLowerCase().indexOf(zeroSearch)>=0});
  var marks=d.marks||{},colEdit=d.colEdit||{};
  var colCol=hd.findIndex(function(c){return c.trim()==='collection'});
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
@@ -3122,6 +3131,7 @@ function zeroDraw(){
    var st='border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;';
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
    else if(marked)st+='background:#FFFF00;';
+   if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0&&!marked?'background:#fff;':'');
    if(ri>0&&ci===nameCol&&key)return '<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>';
    if(dpdMode==='higher'&&ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;return '<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="zeroColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
    return '<td style="'+st+'">'+misEsc(c)+'</td>';
