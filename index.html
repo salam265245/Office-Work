@@ -259,7 +259,7 @@ function cardClick(k){cardFilter=(cardFilter==k?'':k);render()}
 let statusFilter='';
 function setStatusFilter(v){statusFilter=v;document.querySelectorAll('[data-status]').forEach(b=>{let on=b.getAttribute('data-status')==v;b.style.background=on?'#059669':'#fff';b.style.color=on?'#fff':'#000'});render()}
 function matchStatus(d){let v=statusFilter;if(v=='approved')return +d.approveAmt>0;if(v=='disb')return d.disb=='Yes';return true}
-function matchCard(d){if(!cardFilter||cardFilter=='all')return true;if(cardFilter=='applied')return +d.applied>0;if(cardFilter=='offered')return +d.offered>0;if(cardFilter=='approve')return +d.approveAmt>0;if(cardFilter=='disb')return d.disb=='Yes';if(cardFilter=='query')return d.crmQuery=='Yes'||d.rocQuery=='Yes';if(cardFilter=='decline')return d.decline=='Yes';if(cardFilter=='notdisb')return +d.approveAmt>0&&d.disb!='Yes';if(cardFilter=='bizspill')return +d.approveAmt>0&&d.rocSubmit!='Yes';if(cardFilter=='crmspill')return !!d.mis&&!(+d.approveAmt>0)&&d.decline!='Yes';if(cardFilter=='opsspill')return +d.approveAmt>0&&d.disb!='Yes';return true}
+function matchCard(d){if(!cardFilter||cardFilter=='all')return true;if(cardFilter=='applied')return +d.applied>0;if(cardFilter=='offered')return +d.offered>0;if(cardFilter=='approve')return +d.approveAmt>0;if(cardFilter=='disb')return d.disb=='Yes';if(cardFilter=='query')return d.crmQuery=='Yes'||d.rocQuery=='Yes';if(cardFilter=='decline')return d.decline=='Yes';if(cardFilter=='notdisb')return +d.approveAmt>0&&d.disb!='Yes';if(cardFilter=='bizspill')return +d.approveAmt>0&&d.rocSubmit!='Yes'&&d.disb!='Yes';if(cardFilter=='crmspill')return !!d.mis&&!(+d.approveAmt>0)&&d.decline!='Yes';if(cardFilter=='opsspill')return +d.approveAmt>0&&d.disb!='Yes';return true}
 const labels={all:'সব ফাইল দেখাচ্ছে',applied:'Applied Amt আছে এমন ফাইল দেখাচ্ছে',offered:'Offered Amt আছে এমন ফাইল দেখাচ্ছে',approve:'Approve হয়েছে এমন ফাইল দেখাচ্ছে',disb:'Disbursement এমন ফাইল দেখাচ্ছে',query:'Query এমন ফাইল দেখাচ্ছে',decline:'Decline এমন ফাইল দেখাচ্ছে',notdisb:'Approved হয়েছে কিন্তু Disbursement হয়নি এমন ফাইল দেখাচ্ছে'};
 function render(){
  let qv='',list=data.map((d,i)=>({...d,i})).filter(d=>matchCard(d)&&matchStatus(d)&&d.name.toLowerCase().includes(qv)&&(!fRO.value||d.ro==fRO.value));
@@ -273,7 +273,7 @@ function render(){
  +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${list.length}/${tot('applied')} Lac</td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>+d.offered>0).length}/${tot('offered')} Lac</td><td>${list.filter(d=>+d.approveAmt>0).length}/${tot('approveAmt')} Lac</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>d.disb=='Yes').length}/${disbTot} Lac</td><td></td><td></td></tr>`:''))
  ||'<tr><td colspan="21">কোনো ফাইল নেই</td></tr>';
  let cardList=data.filter(d=>matchStatus(d)&&(!fRO.value||d.ro==fRO.value));let sum=k=>cardList.reduce((s,d)=>s+(+d[k]||0),0);let disbList=cardList.filter(d=>d.disb=='Yes');let disbSum=disbList.reduce((s,d)=>s+(+d.approveAmt||0),0);
- let fmt=(c,a)=>c+'/'+(+a.toFixed(2))+' Lac';let decList=cardList.filter(d=>d.decline=='Yes');let ndList=cardList.filter(d=>+d.approveAmt>0&&d.disb!='Yes');let bizList=cardList.filter(d=>+d.approveAmt>0&&d.rocSubmit!='Yes');let crmList=cardList.filter(d=>!!d.mis&&!(+d.approveAmt>0)&&d.decline!='Yes');
+ let fmt=(c,a)=>c+'/'+(+a.toFixed(2))+' Lac';let decList=cardList.filter(d=>d.decline=='Yes');let ndList=cardList.filter(d=>+d.approveAmt>0&&d.disb!='Yes');let bizList=cardList.filter(d=>+d.approveAmt>0&&d.rocSubmit!='Yes'&&d.disb!='Yes');let crmList=cardList.filter(d=>!!d.mis&&!(+d.approveAmt>0)&&d.decline!='Yes');
 let cs=[['all','মোট ফাইল',fmt(cardList.length,sum('applied'))],['offered','Offered',fmt(cardList.filter(d=>+d.offered>0).length,sum('offered'))],['approve','Approved',fmt(cardList.filter(d=>+d.approveAmt>0).length,sum('approveAmt'))],['disb','Disbursement',fmt(disbList.length,disbSum)],['notdisb','Not Disbursement',fmt(ndList.length,ndList.reduce((s,d)=>s+(+d.approveAmt||0),0))],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি'],['decline','Decline',fmt(decList.length,decList.reduce((s,d)=>s+(+d.applied||0),0))],['bizspill','Business Spill Over',fmt(bizList.length,bizList.reduce((s,d)=>s+(+d.approveAmt||0),0))],['crmspill','CRM Spill Over',fmt(crmList.length,crmList.reduce((s,d)=>s+(+d.applied||0),0))],['opsspill','OPS Spill Over',fmt(ndList.length,ndList.reduce((s,d)=>s+(+d.approveAmt||0),0))]];
  cards.innerHTML=cs.map(x=>`<div class="card ${cardFilter==x[0]?'active':''}" onclick="cardClick('${x[0]}')"><b>${x[2]}</b><span>${x[1]}</span></div>`).join('');
 }
@@ -662,6 +662,7 @@ function misDraw(){
  document.getElementById('misCount').textContent='Collection: মোট '+_tot+'টা • হয়েছে '+_done+'টা • বাকি '+(_tot-_done)+'টা';
  if(misSearch&&nameCol>=0)rows=rows.filter(function(row,ri){return ri===0||String(row[nameCol]||'').toLowerCase().indexOf(misSearch)>=0});
  var marks=d.marks||{},colEdit=d.colEdit||{};
+ var showRisky=single?!(misFilter==='higher'||misFilter==='xx'):!/higher|^\s*xx/i.test(misSheet);
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
  rows.forEach(function(row,ri){
   var key=ri>0&&loanCol>=0?String(row[loanCol]||'').trim():'';
@@ -671,9 +672,16 @@ function misDraw(){
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
    else if(marked)st+='background:#FFFF00;';
    if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0&&!marked?'background:#fff;':'')+'width:110px;min-width:110px;max-width:110px;white-space:normal;word-break:break-word;line-height:1.35;';
-   if(ri>0&&ci===nameCol&&key)return '<td onclick="misToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>';
-   if(ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;return '<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="misColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
-   return '<td style="'+st+'">'+misEsc(c)+'</td>';
+   var cell;
+   if(ri>0&&ci===nameCol&&key)cell='<td onclick="misToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>';
+   else if(ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;cell='<td'+(showRisky?' onclick="misToggleMark(\''+key.replace(/'/g,"\\'")+'\')"':'')+' style="'+st+'padding:2px 4px;min-width:96px;'+(showRisky?'cursor:pointer':'')+'"><input value="'+misEsc(cv)+'" onclick="event.stopPropagation()" onchange="misColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:52px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
+   else cell='<td style="'+st+'">'+misEsc(c)+'</td>';
+   if(showRisky&&ci===colCol){
+    if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#FECACA;font-weight:800;position:sticky;top:0">Risky</td>';
+    else if(key){var _rk=!!(d.risky||{})[key]&&!marked;cell+='<td onclick="misToggleRisky(\''+key.replace(/'/g,"\\'")+'\')" style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;cursor:pointer;font-weight:800;min-width:52px;background:'+(_rk?'#FF0000':(marked?'#FFFF00':'#fff'))+';color:#000">'+(_rk?'⚠️':'')+'</td>'}
+    else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px"></td>';
+   }
+   return cell;
   }).join('')+'</tr>';
  });
  var wrap=document.getElementById('misTableWrap'),st2=wrap.scrollTop,sl2=wrap.scrollLeft;
@@ -687,7 +695,13 @@ function misColEdit(key,val){
 function misToggleMark(key){
  var a=misListData();if(!a.length)return;if(misSel<0||misSel>=a.length)misSel=a.length-1;
  if(!a[misSel].marks)a[misSel].marks={};
- if(a[misSel].marks[key])delete a[misSel].marks[key];else a[misSel].marks[key]=1;
+ if(a[misSel].marks[key])delete a[misSel].marks[key];else{a[misSel].marks[key]=1;if(a[misSel].risky)delete a[misSel].risky[key]}
+ misSaveList(a);misDraw();}
+function misToggleRisky(key){
+ var a=misListData();if(!a.length)return;if(misSel<0||misSel>=a.length)misSel=a.length-1;
+ if((a[misSel].marks||{})[key])return;
+ if(!a[misSel].risky)a[misSel].risky={};
+ if(a[misSel].risky[key])delete a[misSel].risky[key];else a[misSel].risky[key]=1;
  misSaveList(a);misDraw();
 }
 </script>
@@ -3056,7 +3070,7 @@ function renderEmi(){document.getElementById('emiSection').innerHTML=renderEmiCa
 <script>
 var zeroOfficer='',zeroWb=null,zeroFileIdx=-1,dpdMode='zero',zeroSearch='',zeroRiskyView=false;
 function toggleRiskyView(){zeroRiskyView=!zeroRiskyView;zeroDraw()}
-function zeroToggleRisky(key){var a=misListData();if(!a[zeroFileIdx])return;if(!a[zeroFileIdx].risky)a[zeroFileIdx].risky={};if(a[zeroFileIdx].risky[key])delete a[zeroFileIdx].risky[key];else a[zeroFileIdx].risky[key]=1;misSaveList(a);zeroDraw()}
+function zeroToggleRisky(key){var a=misListData();if(!a[zeroFileIdx])return;if((a[zeroFileIdx].marks||{})[key])return;if(!a[zeroFileIdx].risky)a[zeroFileIdx].risky={};if(a[zeroFileIdx].risky[key])delete a[zeroFileIdx].risky[key];else a[zeroFileIdx].risky[key]=1;misSaveList(a);zeroDraw()}
 function zeroSearchChange(v){zeroSearch=String(v||'').trim().toLowerCase();zeroDraw()}
 function openHigher(){dpdMode='higher';zeroOfficer='';openZero()}
 function openZero(){
@@ -3142,9 +3156,17 @@ function zeroDraw(){
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
    else if(marked)st+='background:#FFFF00;';
    if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0&&!marked?'background:#fff;':'')+'width:110px;min-width:110px;max-width:110px;white-space:normal;word-break:break-word;line-height:1.35;';
-   if(ri>0&&ci===nameCol&&key){var _risky=dpdMode==='zero'&&(d.risky||{})[key];return '<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+'<span'+(_risky?' style="color:#dc2626"':'')+'>'+misEsc(c)+'</span>'+(dpdMode==='zero'?' <span onclick="event.stopPropagation();zeroToggleRisky(\''+key.replace(/'/g,"\\'")+'\')" style="cursor:pointer;font-size:14px;opacity:'+(_risky?'1':'0.35')+'">⚠️</span>':'')+'</td>'}
-   if(dpdMode==='higher'&&ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;return '<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="zeroColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
-   return '<td style="'+st+'">'+misEsc(c)+'</td>';
+   var cell;
+   if(ri>0&&ci===nameCol&&key){cell='<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>'}
+   else if(dpdMode==='higher'&&ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;cell='<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="zeroColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
+   else if(dpdMode==='zero'&&ri>0&&ci===colCol&&key){var cv2=(key in colEdit)?colEdit[key]:c;cell='<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:700;min-width:70px">'+misEsc(cv2)+'</td>'}
+   else cell='<td style="'+st+'">'+misEsc(c)+'</td>';
+   if(dpdMode==='zero'&&ci===colCol){
+    if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#FECACA;font-weight:800;position:sticky;top:0">Risky</td>';
+    else if(key){var _rk=!!(d.risky||{})[key]&&!marked;cell+='<td onclick="zeroToggleRisky(\''+key.replace(/'/g,"\\'")+'\')" style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;cursor:pointer;font-weight:800;min-width:52px;background:'+(_rk?'#FF0000':(marked?'#FFFF00':'#fff'))+';color:#000">'+(_rk?'⚠️':'')+'</td>'}
+    else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px"></td>';
+   }
+   return cell;
   }).join('')+'</tr>';
  });
  var wrap=document.getElementById('zeroTableWrap'),st2=wrap.scrollTop,sl2=wrap.scrollLeft;
@@ -3158,7 +3180,7 @@ function zeroColEdit(key,val){
 function zeroToggleMark(key){
  var a=misListData();if(!a[zeroFileIdx])return;
  if(!a[zeroFileIdx].marks)a[zeroFileIdx].marks={};
- if(a[zeroFileIdx].marks[key])delete a[zeroFileIdx].marks[key];else a[zeroFileIdx].marks[key]=1;
+ if(a[zeroFileIdx].marks[key])delete a[zeroFileIdx].marks[key];else{a[zeroFileIdx].marks[key]=1;if(a[zeroFileIdx].risky)delete a[zeroFileIdx].risky[key]}
  misSaveList(a);zeroDraw();
 }
 </script>
@@ -3796,6 +3818,10 @@ function owStartSync(){
  function applyCol(){colData=col.months[col.sel]||[];
   var cm=document.getElementById('colMonth');if(cm)cm.value=col.sel;
   fill('colMonthSel',col);try{renderCollection()}catch(e){}}
+ function autoFsMonth(){var cur=thisMonth();if(fs.sel>=cur||fs.months[cur])return;
+  var prev=Object.keys(fs.months).filter(function(m){return m<cur}).sort().pop();if(!prev)return;
+  fs.months[cur]=(fs.months[prev]||[]).filter(function(d){return d.disb!=='Yes'&&d.decline!=='Yes'}).map(function(d){var c=JSON.parse(JSON.stringify(d));c.spillOver='Yes';return c});
+  fs.sel=cur;}
  var _save=window.save;
  window.save=function(){persistFs()};
  var _colSave=window.colSave;
@@ -3858,8 +3884,8 @@ function owStartSync(){
  };
  window.owMonthReload=function(){
   fs=load('fsMonthsV1',data);col=load('colMonthsV1',colData);
-  applyFs();applyCol();
+  autoFsMonth();applyFs();applyCol();
  };
- applyFs();applyCol();persistFs();persistCol();
+ autoFsMonth();applyFs();applyCol();persistFs();persistCol();
 })();
 </script>
