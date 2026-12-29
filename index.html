@@ -124,11 +124,10 @@ img,video,canvas,svg{max-width:100%}
 #fsSection .card{box-shadow:none;border:1px solid #e2e8f0}
 #fsSection .tbl{scroll-padding-bottom:80px}
 #fsSection .tbl table{margin-bottom:80px}
-#fsSection .cards{grid-template-columns:repeat(12,1fr)}
-#fsSection .card{grid-column:span 3;padding:7px 1px}
-#fsSection .card:nth-child(n+5){grid-column:span 4}
-#fsSection .card b{font-size:11.5px;white-space:nowrap}
-#fsSection .card span{font-size:9.5px;white-space:nowrap}
+#fsSection .cards{grid-template-columns:repeat(5,1fr)}
+#fsSection .card{grid-column:auto;padding:7px 1px}
+#fsSection .card b{font-size:10.5px;white-space:nowrap}
+#fsSection .card span{font-size:8.5px;line-height:1.15}
 </style>
 </head>
 <body>
@@ -260,7 +259,7 @@ function cardClick(k){cardFilter=(cardFilter==k?'':k);render()}
 let statusFilter='';
 function setStatusFilter(v){statusFilter=v;document.querySelectorAll('[data-status]').forEach(b=>{let on=b.getAttribute('data-status')==v;b.style.background=on?'#059669':'#fff';b.style.color=on?'#fff':'#000'});render()}
 function matchStatus(d){let v=statusFilter;if(v=='approved')return +d.approveAmt>0;if(v=='disb')return d.disb=='Yes';return true}
-function matchCard(d){if(!cardFilter||cardFilter=='all')return true;if(cardFilter=='applied')return +d.applied>0;if(cardFilter=='offered')return +d.offered>0;if(cardFilter=='approve')return +d.approveAmt>0;if(cardFilter=='disb')return d.disb=='Yes';if(cardFilter=='query')return d.crmQuery=='Yes'||d.rocQuery=='Yes';if(cardFilter=='decline')return d.decline=='Yes';if(cardFilter=='notdisb')return +d.approveAmt>0&&d.disb!='Yes';return true}
+function matchCard(d){if(!cardFilter||cardFilter=='all')return true;if(cardFilter=='applied')return +d.applied>0;if(cardFilter=='offered')return +d.offered>0;if(cardFilter=='approve')return +d.approveAmt>0;if(cardFilter=='disb')return d.disb=='Yes';if(cardFilter=='query')return d.crmQuery=='Yes'||d.rocQuery=='Yes';if(cardFilter=='decline')return d.decline=='Yes';if(cardFilter=='notdisb')return +d.approveAmt>0&&d.disb!='Yes';if(cardFilter=='bizspill')return +d.approveAmt>0&&d.rocSubmit!='Yes';if(cardFilter=='crmspill')return !!d.mis&&!(+d.approveAmt>0)&&d.decline!='Yes';if(cardFilter=='opsspill')return +d.approveAmt>0&&d.disb!='Yes';return true}
 const labels={all:'সব ফাইল দেখাচ্ছে',applied:'Applied Amt আছে এমন ফাইল দেখাচ্ছে',offered:'Offered Amt আছে এমন ফাইল দেখাচ্ছে',approve:'Approve হয়েছে এমন ফাইল দেখাচ্ছে',disb:'Disbursement এমন ফাইল দেখাচ্ছে',query:'Query এমন ফাইল দেখাচ্ছে',decline:'Decline এমন ফাইল দেখাচ্ছে',notdisb:'Approved হয়েছে কিন্তু Disbursement হয়নি এমন ফাইল দেখাচ্ছে'};
 function render(){
  let qv='',list=data.map((d,i)=>({...d,i})).filter(d=>matchCard(d)&&matchStatus(d)&&d.name.toLowerCase().includes(qv)&&(!fRO.value||d.ro==fRO.value));
@@ -274,8 +273,8 @@ function render(){
  +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${list.length}/${tot('applied')} Lac</td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>+d.offered>0).length}/${tot('offered')} Lac</td><td>${list.filter(d=>+d.approveAmt>0).length}/${tot('approveAmt')} Lac</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>d.disb=='Yes').length}/${disbTot} Lac</td><td></td><td></td></tr>`:''))
  ||'<tr><td colspan="21">কোনো ফাইল নেই</td></tr>';
  let cardList=data.filter(d=>matchStatus(d)&&(!fRO.value||d.ro==fRO.value));let sum=k=>cardList.reduce((s,d)=>s+(+d[k]||0),0);let disbList=cardList.filter(d=>d.disb=='Yes');let disbSum=disbList.reduce((s,d)=>s+(+d.approveAmt||0),0);
- let fmt=(c,a)=>c+'/'+(+a.toFixed(2))+' Lac';let decList=cardList.filter(d=>d.decline=='Yes');let ndList=cardList.filter(d=>+d.approveAmt>0&&d.disb!='Yes');
-let cs=[['all','মোট ফাইল',fmt(cardList.length,sum('applied'))],['offered','Offered',fmt(cardList.filter(d=>+d.offered>0).length,sum('offered'))],['approve','Approved',fmt(cardList.filter(d=>+d.approveAmt>0).length,sum('approveAmt'))],['disb','Disbursement',fmt(disbList.length,disbSum)],['notdisb','Not Disbursement',fmt(ndList.length,ndList.reduce((s,d)=>s+(+d.approveAmt||0),0))],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি'],['decline','Decline',fmt(decList.length,decList.reduce((s,d)=>s+(+d.applied||0),0))]];
+ let fmt=(c,a)=>c+'/'+(+a.toFixed(2))+' Lac';let decList=cardList.filter(d=>d.decline=='Yes');let ndList=cardList.filter(d=>+d.approveAmt>0&&d.disb!='Yes');let bizList=cardList.filter(d=>+d.approveAmt>0&&d.rocSubmit!='Yes');let crmList=cardList.filter(d=>!!d.mis&&!(+d.approveAmt>0)&&d.decline!='Yes');
+let cs=[['all','মোট ফাইল',fmt(cardList.length,sum('applied'))],['offered','Offered',fmt(cardList.filter(d=>+d.offered>0).length,sum('offered'))],['approve','Approved',fmt(cardList.filter(d=>+d.approveAmt>0).length,sum('approveAmt'))],['disb','Disbursement',fmt(disbList.length,disbSum)],['notdisb','Not Disbursement',fmt(ndList.length,ndList.reduce((s,d)=>s+(+d.approveAmt||0),0))],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি'],['decline','Decline',fmt(decList.length,decList.reduce((s,d)=>s+(+d.applied||0),0))],['bizspill','Business Spill Over',fmt(bizList.length,bizList.reduce((s,d)=>s+(+d.approveAmt||0),0))],['crmspill','CRM Spill Over',fmt(crmList.length,crmList.reduce((s,d)=>s+(+d.applied||0),0))],['opsspill','OPS Spill Over',fmt(ndList.length,ndList.reduce((s,d)=>s+(+d.approveAmt||0),0))]];
  cards.innerHTML=cs.map(x=>`<div class="card ${cardFilter==x[0]?'active':''}" onclick="cardClick('${x[0]}')"><b>${x[2]}</b><span>${x[1]}</span></div>`).join('');
 }
 function numPrompt(label,cur,cb){
@@ -3048,13 +3047,16 @@ function renderEmi(){document.getElementById('emiSection').innerHTML=renderEmiCa
 <button onclick="showSection('home')" style="background:#E8F5E9;color:#1B5E20;border:1px solid #C8E6C9;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;white-space:nowrap">← Go Back</button>
 <div id="zeroTitle" style="font-weight:800;font-size:17px">📈 Zero DPD</div></div>
 <div id="zeroInfo" style="font-size:14px;font-weight:700;color:#8B7355;margin-bottom:10px"></div>
+<button id="zeroRiskyBtn" onclick="toggleRiskyView()" style="display:none;width:100%;padding:12px;border-radius:999px;border:1px solid #FECACA;background:#FEF2F2;color:#dc2626;font-weight:800;font-size:14px;margin-bottom:10px">⚠️ Zero Collection Risky</button>
 <div id="zeroBtns" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
 <div id="zeroCount" style="font-size:16px;font-weight:800;color:#1B5E20;background:#E8F5E9;border:1px solid #C8E6C9;border-radius:12px;padding:10px 12px;margin-bottom:10px;text-align:center"></div>
 <input id="zeroSearch" type="search" placeholder="🔍 Account Name লিখে খুঁজুন" oninput="zeroSearchChange(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #E8E6DC;border-radius:12px;font-size:14px;font-weight:700;background:#fff;margin-bottom:10px;outline:none">
 <div id="zeroTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div>
 </div>
 <script>
-var zeroOfficer='',zeroWb=null,zeroFileIdx=-1,dpdMode='zero',zeroSearch='';
+var zeroOfficer='',zeroWb=null,zeroFileIdx=-1,dpdMode='zero',zeroSearch='',zeroRiskyView=false;
+function toggleRiskyView(){zeroRiskyView=!zeroRiskyView;zeroDraw()}
+function zeroToggleRisky(key){var a=misListData();if(!a[zeroFileIdx])return;if(!a[zeroFileIdx].risky)a[zeroFileIdx].risky={};if(a[zeroFileIdx].risky[key])delete a[zeroFileIdx].risky[key];else a[zeroFileIdx].risky[key]=1;misSaveList(a);zeroDraw()}
 function zeroSearchChange(v){zeroSearch=String(v||'').trim().toLowerCase();zeroDraw()}
 function openHigher(){dpdMode='higher';zeroOfficer='';openZero()}
 function openZero(){
@@ -3117,7 +3119,7 @@ function zeroDraw(){
  rows=rows.filter(function(row,ri){
   if(ri===0)return true;
   if(!fromSheet&&dpdCol>=0){var v=String(row[dpdCol]==null?'':row[dpdCol]).trim().toUpperCase();var isZ=(v==='0'||v==='0.0'),isX=(v==='X');if(dpdMode==='zero'&&!isZ)return false;if(dpdMode==='higher'&&(isZ||isX))return false}
-  if(zeroOfficer){
+  if(zeroOfficer&&!zeroRiskyView){
    if(officerKeys)return !!officerKeys[String(row[loanCol]||'').trim()];
    var nm=mpsoCol>=0?String(row[mpsoCol]||''):row.join(' ');
    return new RegExp(zeroOfficer,'i').test(nm);
@@ -3126,6 +3128,8 @@ function zeroDraw(){
  });
  var _zk=d.marks||{},_ztot=Math.max(0,rows.length-1),_zdone=rows.slice(1).filter(function(r){return loanCol>=0&&_zk[String(r[loanCol]||'').trim()]}).length;
  var _zc=document.getElementById('zeroCount');_zc.style.display=dpdMode==='zero'?'':'none';_zc.textContent='Collection: মোট '+_ztot+'টা • হয়েছে '+_zdone+'টা • বাকি '+(_ztot-_zdone)+'টা';
+ if(dpdMode==='zero'&&zeroRiskyView){var _rk=d.risky||{};rows=rows.filter(function(row,ri){return ri===0||(loanCol>=0&&_rk[String(row[loanCol]||'').trim()])})}
+ var _rb=document.getElementById('zeroRiskyBtn');if(_rb){_rb.style.display=dpdMode==='zero'?'block':'none';_rb.textContent='⚠️ Zero Collection Risky ('+Object.keys(d.risky||{}).length+'টা)';_rb.style.background=zeroRiskyView?'#dc2626':'#FEF2F2';_rb.style.color=zeroRiskyView?'#fff':'#dc2626'}
  if(zeroSearch&&nameCol>=0)rows=rows.filter(function(row,ri){return ri===0||String(row[nameCol]||'').toLowerCase().indexOf(zeroSearch)>=0});
  var marks=d.marks||{},colEdit=d.colEdit||{};
  var colCol=hd.findIndex(function(c){return c.trim()==='collection'});
@@ -3138,7 +3142,7 @@ function zeroDraw(){
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
    else if(marked)st+='background:#FFFF00;';
    if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0&&!marked?'background:#fff;':'')+'width:110px;min-width:110px;max-width:110px;white-space:normal;word-break:break-word;line-height:1.35;';
-   if(ri>0&&ci===nameCol&&key)return '<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>';
+   if(ri>0&&ci===nameCol&&key){var _risky=dpdMode==='zero'&&(d.risky||{})[key];return '<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+'<span'+(_risky?' style="color:#dc2626"':'')+'>'+misEsc(c)+'</span>'+(dpdMode==='zero'?' <span onclick="event.stopPropagation();zeroToggleRisky(\''+key.replace(/'/g,"\\'")+'\')" style="cursor:pointer;font-size:14px;opacity:'+(_risky?'1':'0.35')+'">⚠️</span>':'')+'</td>'}
    if(dpdMode==='higher'&&ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;return '<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="zeroColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
    return '<td style="'+st+'">'+misEsc(c)+'</td>';
   }).join('')+'</tr>';
@@ -3168,7 +3172,7 @@ function zeroToggleMark(key){
 
 <script>
 let colData=JSON.parse(localStorage.getItem('collectionV1')||'[]'),colEdit=-1;
-let colCols=['SL No','Link A/C No','Loan A/C No','Account Name','Projection Date','Collection','Monitoring Name','Disburse Amount','Disburse Date','Installment Size','Tenure','Days','Overdue','Outstanding Amt','Repayment','Loan Expiry Date','Already Moved To PAR','আদায় ✓','Action'];
+let colCols=['SL No','Link A/C No','Loan A/C No','Account Name','Projection Date','Collection','Monitoring Name','Disburse Amount','Disburse Date','Installment Size','Tenure','Days','Overdue','Outstanding Amt','Repayment','Loan Expiry Date','Already Moved To PAR','আদায় ✓','Risky ⚠️','Action'];
 document.getElementById('colMonth').value=new Date().toISOString().slice(0,7);
 function colSave(){localStorage.setItem('collectionV1',JSON.stringify(colData))}
 function colNum(v){return Number(String(v||'').replace(/,/g,''))||0}
@@ -3177,7 +3181,8 @@ function colLac(v){return (v/100000).toFixed(2).replace(/\.?0+$/,'')+' Lac'}
 function colDate(v){if(!v)return'';let p=v.split('-');return p.length==3?(+p[2])+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+'-'+p[0].slice(2):v}
 function colLac2(v){let x=v/100000;return (Number.isInteger(x)?x:x.toFixed(2))+' Lac'}
 function setColProjDate(i,v){colData[i].projectionDate=v;colSave();renderCollection()}
-function setColCollection(i,v){colData[i].collection=v.trim();colSave();renderCollection()}
+function setColCollection(i,v){colData[i].collection=v.trim();if(colData[i].collection.toLowerCase()=='ok')colData[i].risky=false;colSave();renderCollection()}
+function setColRisky(i,v){if(String(colData[i].collection||'').trim().toLowerCase()=='ok'){renderCollection();return}colData[i].risky=!!v;colSave();renderCollection()}
 function setColPar(i,v){colData[i].par=v;colSave();renderCollection()}
 function renderCollection(){
  colData.forEach(d=>{if(d.monitoring)d.monitoring=normMon(d.monitoring)});
@@ -3189,8 +3194,9 @@ function renderCollection(){
  document.getElementById('colHead').innerHTML=colCols.map((c,ci)=>'<th style="background:'+(c=='Already Moved To PAR'?'#FF0000':'#00B050')+';color:#000;border:1px solid #000;padding:7px 4px;white-space:normal'+(ci==3?';position:sticky;left:0;z-index:5;width:170px;min-width:170px;max-width:170px':'')+'">'+c+'</th>').join('');
  let esc=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
  document.getElementById('colBody').innerHTML=list.map((x,n)=>{let d=x.d,paid=d.paid&&d.paid[month];
-  let red=d.par=='Yes',ok=String(d.collection||'').trim().toLowerCase()=='ok';
-  let td='border:1px solid #000;padding:6px;background:'+(ok?'#FFFF00':'#fff')+';color:'+(red?'#FF0000':'#000')+';font-weight:'+(red?'700':'400');
+  let red=d.par=='Yes',ok=String(d.collection||'').trim().toLowerCase()=='ok',risky=!!d.risky&&!ok;
+  let bg=ok?'#FFFF00':(risky?'#FF0000':'#fff');
+  let td='border:1px solid #000;padding:6px;background:'+bg+';color:'+(risky?'#000':(red?'#FF0000':'#000'))+';font-weight:'+(red||risky?'700':'400');
   return '<tr><td style="'+td+';text-align:center">'+(n+1)+'</td>'
   +'<td style="'+td+';white-space:nowrap">'+esc(d.linkAc)+'</td><td style="'+td+';white-space:nowrap">'+esc(d.loanAc)+'</td>'
   +'<td style="'+td+';white-space:normal;word-break:break-word;width:170px;min-width:170px;max-width:170px;position:sticky;left:0;z-index:3">'+esc(d.accountName)+'</td>'
@@ -3201,15 +3207,16 @@ function renderCollection(){
   +'<td style="'+td+';text-align:right">'+colFmt(d.installment)+'</td><td style="'+td+';text-align:center">'+esc(d.tenure)+'</td><td style="'+td+';text-align:center">'+esc(d.days)+'</td>'
   +'<td style="'+td+';text-align:right">'+colFmt(d.overdue)+'</td>'
   +'<td style="'+td+';text-align:right">'+colFmt(d.outstanding)+'</td><td style="'+td+';text-align:center">'+esc(d.repayment||'')+'</td><td style="'+td+';white-space:nowrap;text-align:center">'+colDate(d.expiryDate)+'</td><td style="'+td+';text-align:center;font-weight:800"><select onchange="setColPar('+x.i+',this.value)" style="padding:6px 2px;border:1px solid #cbd5e1;border-radius:8px;font-weight:800;background:transparent;color:inherit;width:70px"><option value="Yes" '+(d.par=='Yes'?'selected':'')+'>Yes</option><option value="No" '+(d.par!='Yes'?'selected':'')+'>No</option></select></td>'
-  +'<td style="border:1px solid #000;padding:6px;text-align:center;background:'+(ok?'#FFFF00':'#fff')+'"><input type="checkbox" '+(paid?'checked':'')+' onchange="toggleColPaid('+x.i+',this.checked)" style="width:22px;height:22px"></td>'
-  +'<td style="border:1px solid #000;padding:6px;white-space:nowrap;background:'+(ok?'#FFFF00':'#fff')+'"><button onclick="openColForm('+x.i+')" style="border:0;background:#E3F0FB;border-radius:8px;padding:5px 8px">✏️</button> <button onclick="delCol('+x.i+')" style="border:0;background:#fee2e2;border-radius:8px;padding:5px 8px">🗑️</button></td></tr>'}).join('')
-  ||'<tr><td colspan="19" style="padding:18px;text-align:center;color:#64748b">কোনো কাস্টমার নেই। ➕ Add Customer দিয়ে যোগ করুন।</td></tr>';
+  +'<td style="border:1px solid #000;padding:6px;text-align:center;background:'+bg+'"><input type="checkbox" '+(paid?'checked':'')+' onchange="toggleColPaid('+x.i+',this.checked)" style="width:22px;height:22px"></td>'
+  +'<td style="border:1px solid #000;padding:6px;text-align:center;background:'+bg+'"><input type="checkbox" '+(risky?'checked':'')+(ok?' disabled':'')+' onchange="setColRisky('+x.i+',this.checked)" style="width:22px;height:22px;accent-color:#FF0000"></td>'
+  +'<td style="border:1px solid #000;padding:6px;white-space:nowrap;background:'+bg+'"><button onclick="openColForm('+x.i+')" style="border:0;background:#E3F0FB;border-radius:8px;padding:5px 8px">✏️</button> <button onclick="delCol('+x.i+')" style="border:0;background:#fee2e2;border-radius:8px;padding:5px 8px">🗑️</button></td></tr>'}).join('')
+  ||'<tr><td colspan="20" style="padding:18px;text-align:center;color:#64748b">কোনো কাস্টমার নেই। ➕ Add Customer দিয়ে যোগ করুন।</td></tr>';
  let totOver=list.reduce((a,x)=>a+colNum(x.d.overdue),0),totOut=list.reduce((a,x)=>a+colNum(x.d.outstanding),0);
  let paidList=list.filter(x=>x.d.paid&&x.d.paid[month]),paidAmt=paidList.reduce((a,x)=>a+colNum(x.d.installment),0);
  let totInst=list.reduce((a,x)=>a+colNum(x.d.installment),0);
  let parList=list.filter(x=>x.d.par=='Yes'),parOut=parList.reduce((a,x)=>a+colNum(x.d.outstanding),0);
  let fc='border:1px solid #000;padding:7px;font-weight:800';
- document.getElementById('colFoot').innerHTML=list.length?'<tr><td colspan="9" style="'+fc+'"></td><td style="'+fc+';text-align:right">'+colLac2(totInst)+'</td><td colspan="3" style="'+fc+'"></td><td style="'+fc+';text-align:right">'+colLac2(totOut)+'</td><td colspan="5" style="'+fc+'"></td></tr>':'';
+ document.getElementById('colFoot').innerHTML=list.length?'<tr><td colspan="9" style="'+fc+'"></td><td style="'+fc+';text-align:right">'+colLac2(totInst)+'</td><td colspan="3" style="'+fc+'"></td><td style="'+fc+';text-align:right">'+colLac2(totOut)+'</td><td colspan="6" style="'+fc+'"></td></tr>':'';
  document.getElementById('colParBox').innerHTML=list.length?'<table style="border-collapse:collapse;font-size:13px;background:#fff"><tr><td style="border:1px solid #000;padding:7px 14px;font-weight:800">Already Moved To PAR</td><td style="border:1px solid #000;padding:7px 14px;font-weight:800;text-align:center">'+parList.length+'</td><td style="border:1px solid #000;padding:7px 14px;font-weight:800;text-align:center">'+Math.floor(parOut/100000)+'</td></tr></table>':'';
  let card=(t,v,c)=>'<div style="flex:1;min-width:140px;background:'+c+';border-radius:16px;padding:12px;text-align:center"><div style="font-size:12px;font-weight:700;color:#475569">'+t+'</div><div style="font-size:18px;font-weight:800">'+v+'</div></div>';
  document.getElementById('colSummary').innerHTML=card('মোট কাস্টমার',list.length+' জন','#E3F0FB')+card('এই মাসে আদায়',paidList.length+' জন • '+colLac(paidAmt),'#D1FAE5')+card('মোট Overdue',colLac(totOver),'#fee2e2')+card('মোট Outstanding',colLac(totOut),'#FEF3C7');
@@ -3442,7 +3449,7 @@ async function makeColPdf(){
  try{await ensurePdfLibs()}catch(e){alert('PDF তৈরি করতে একবার Internet লাগবে। Internet চালু করে আবার চেষ্টা করুন।');return null}
  let f=document.getElementById('colFilter').value;
  let list=colData.filter(d=>!f||d.monitoring==f);
- let head=colCols.slice(0,-2);
+ let head=colCols.slice(0,-3);
  let wrap=document.createElement('div');
  wrap.style.cssText='position:fixed;left:-10000px;top:0;width:1680px;background:#fff;padding:16px;font-family:system-ui,Arial,sans-serif';
  wrap.innerHTML='<div style="text-align:center;font-size:26px;font-weight:800;margin-bottom:12px">Collection</div>'
