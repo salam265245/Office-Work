@@ -58,6 +58,14 @@ function ensureRoutineLibs(){if(__routineReady)return __routineReady;__routineRe
 #fsSection .tbl tr.declined select,#fsSection .tbl tr.declined input{color:#FF0000;font-weight:800}
 #fsSection tr.spillhead td{font-weight:800;text-align:left}
 #fsSection tr.totalrow td{font-weight:800}
+#fsSection .wrap{display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+#fsSection{flex-direction:column;height:calc(100svh - 70px);box-sizing:border-box}
+#fsSection .tbl{flex:1 1 auto;max-height:none !important;min-height:0;margin-bottom:8px}
+#fsSection .tbl tfoot{display:none}
+#fsTotalBar td{position:static !important;padding:8px 4px;border:1px solid #94a3b8;white-space:nowrap;overflow:hidden}
+#fsTotalBar td.pname{width:auto;min-width:0;max-width:none;background:#d9f2e3}
+#fsSection .tbl tfoot td{position:sticky;bottom:6px;z-index:4;background:#d9f2e3;font-weight:800;box-shadow:0 -2px 0 #00B050}
+#fsSection .tbl tfoot td.pname{left:0;z-index:6}
 #fsSection td.pname{text-align:left;font-weight:700}
 #fsSection .yes{font-weight:700}
 #fsSection .no{font-weight:700}
@@ -101,14 +109,13 @@ img,video,canvas,svg{max-width:100%}
 #fsSection .tbl th{transform:translateZ(0)}
 #fsSection .tbl th.pname,#fsSection .tbl td.pname{transform:translateZ(0);backface-visibility:hidden}
 #fsSection .card{box-shadow:none;border:1px solid #e2e8f0}
-#fsSection .tbl{scroll-padding-bottom:160px;padding-bottom:120px}
-#fsSection .tbl table{margin-bottom:120px}
-#fsSection .tbl tr.totalrow td{position:sticky;bottom:70px;z-index:4;background:#d9f2e3;box-shadow:0 -2px 0 #00B050}
-#fsSection .tbl tr.totalrow td.pname{left:0;z-index:6}
+#fsSection .tbl{scroll-padding-bottom:80px}
+#fsSection .tbl table{margin-bottom:80px}
 #fsSection .cards{grid-template-columns:repeat(5,1fr)}
 #fsSection .card{grid-column:auto;padding:7px 1px}
 #fsSection .card b{font-size:10.5px;white-space:nowrap}
 #fsSection .card span{font-size:8.5px;line-height:1.15}
+#fsSection{height:calc(100svh - 51px)}#fsTotalBar{position:relative;z-index:41}#fsSection .wrap{padding-bottom:0}#fsTotalBar td{font-size:16px !important;line-height:1.3;padding-top:16px;padding-bottom:16px}
 </style>
 </head>
 <body>
@@ -209,8 +216,8 @@ loadProfileForm();
 <button data-status="approved" onclick="setStatusFilter('approved')" style="padding:11px 1px;font-size:12px;letter-spacing:-.3px;white-space:nowrap;border:1px solid #cbd5e1;border-radius:9px;font-weight:800;background:#fff">Approved</button>
 <button data-status="disb" onclick="setStatusFilter('disb')" style="padding:11px 1px;font-size:12px;letter-spacing:-.3px;white-space:nowrap;border:1px solid #cbd5e1;border-radius:9px;font-weight:800;background:#fff">Disbursement</button>
 </div>
-<div class="tbl"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
-<div style="height:52px"></div></div>
+<div class="tbl" id="fsTbl" onscroll="document.getElementById('fsTotalInner').style.transform='translateX('+(-this.scrollLeft)+'px)'"><table id="fsTable"><thead><tr id="head"></tr></thead><tbody id="body"></tbody><tfoot id="fsFoot"></tfoot></table></div><div id="fsTotalBar" style="overflow:hidden;background:#d9f2e3;border-top:2px solid #00B050;margin-top:6px"><div id="fsTotalInner"><table id="fsTotalTable" style="border-collapse:separate;border-spacing:0;min-width:1650px;width:100%;font-size:12px;table-layout:fixed"><colgroup id="fsTotalCols"></colgroup><tbody id="fsTotalBody"></tbody></table></div></div>
+</div>
 <div class="modal" id="modal"><div class="box"><h2 id="title">Add Proposal</h2><form id="form"><label>Proposal Name *</label><input name="name" type="text" required><label>Fresh / Repeat</label><select name="type"><option>Fresh</option><option>Repeat</option></select><label>Spill Over</label><select name="spillOver"><option>No</option><option>Yes</option></select><label>Decline</label><select name="decline"><option>No</option><option>Yes</option></select><label>Applied Amount (Lac)</label><input name="applied" type="number" step="any" placeholder="যেমন: 15"><label>RO Name</label><select name="ro"><option>Abdus Salam</option><option>Robiul</option><option>Bhabotos</option><option>Kawsar</option></select><label>Submission Date</label><input name="submission" type="date"><label>MIS Entry Date</label><input name="mis" type="date"><label>CRM Query</label><select name="crmQuery" onchange="toggleNote('crm')"><option>No</option><option>Yes</option></select><div id="crmNoteBox" style="display:none"><label>CRM Query বিবরণ</label><input name="crmNote" type="text"></div><label>CRM Visit</label><input name="crmVisit" type="date"><label>Offered Amount (Lac)</label><input name="offered" type="number" step="any" placeholder="যেমন: 12"><label>Approved Amount (Lac)</label><input name="approveAmt" type="number" step="any" placeholder="যেমন: 12"><label>Approve Date</label><input name="approveDate" type="date"><label>Print</label><select name="print" onchange="toggleCause('print')"><option>No</option><option>Yes</option></select><div id="printCauseBox" style="display:none"><label>Cause</label><input name="printCause" placeholder="কেন হয়নি লিখুন"></div><label>Signature</label><select name="signature" onchange="toggleCause('signature')"><option>No</option><option>Yes</option></select><div id="signatureCauseBox" style="display:none"><label>Cause</label><input name="signatureCause" placeholder="কেন হয়নি লিখুন"></div><label>Upload</label><select name="upload" onchange="toggleCause('upload')"><option>No</option><option>Yes</option></select><div id="uploadCauseBox" style="display:none"><label>Cause</label><input name="uploadCause" placeholder="কেন হয়নি লিখুন"></div><label>ROC Submit</label><select name="rocSubmit" onchange="toggleCause('rocSubmit')"><option>No</option><option>Yes</option></select><div id="rocSubmitCauseBox" style="display:none"><label>Cause</label><input name="rocSubmitCause" placeholder="কেন হয়নি লিখুন"></div><label>ROC Query</label><select name="rocQuery" onchange="toggleNote('roc')"><option>No</option><option>Yes</option></select><div id="rocNoteBox" style="display:none"><label>ROC Query বিবরণ</label><input name="rocNote" type="text"></div><label>Complied</label><select name="complied"><option>No</option><option>Yes</option></select><label>Disbursement</label><select name="disb" onchange="toggleCause('disb')"><option>No</option><option>Yes</option></select><div id="disbCauseBox" style="display:none"><label>Cause</label><input name="disbCause" placeholder="কেন হয়নি লিখুন"></div><label>Disbursement Date</label><input name="disbDate" type="date"><button class="save">💾 Save করুন</button><button type="button" class="close" onclick="closeForm()">বন্ধ করুন</button></form></div></div>
 <div id="pdfModal"><div class="bar"><button style="background:#059669" onclick="window.print()">⬇️ PDF Download</button><button style="background:#2563eb" onclick="sharePdf()">📤 Share</button><button style="background:#64748b" onclick="pdfModal.style.display='none'">✖ বন্ধ করুন</button></div><h3 style="text-align:center;margin:4px">File Status</h3><div class="sheet"><table><thead><tr id="pdfHead"></tr></thead><tbody id="pdfBody"></tbody></table></div><p style="font-size:12px;color:#64748b">💡 PDF Download-এ ক্লিক করে Save as PDF সিলেক্ট করুন। হলুদ লাইন মানে Disbursement।</p></div>
 
@@ -251,8 +258,10 @@ function render(){
  let disbTot=+(list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0)).toFixed(2);
  body.innerHTML=((spill.length?spill.map((d,n)=>rowHtml(d,'',n==0?`<td rowspan="${spill.length}" style="vertical-align:middle;font-weight:800"><span style="font-weight:800;font-size:12px;line-height:1.3">Spill<br>Over</span></td>`:'')).join(''):'')
  +norm.map((d,n)=>rowHtml(d,n+1)).join('')
- +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${list.length}/${tot('applied')} Lac</td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>+d.offered>0).length}/${tot('offered')} Lac</td><td>${list.filter(d=>+d.approveAmt>0).length}/${tot('approveAmt')} Lac</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>d.disb=='Yes').length}/${disbTot} Lac</td><td></td><td></td></tr><tr><td colspan="21" style="border:0;height:90px;background:#fff"></td></tr>`:''))
+ +(list.length?`<tr><td colspan="21" style="border:0;height:24px;background:#fff"></td></tr>`:''))
  ||'<tr><td colspan="21">কোনো ফাইল নেই</td></tr>';
+ document.getElementById('fsFoot').innerHTML=list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${list.length}/${tot('applied')} Lac</td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>+d.offered>0).length}/${tot('offered')} Lac</td><td>${list.filter(d=>+d.approveAmt>0).length}/${tot('approveAmt')} Lac</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>d.disb=='Yes').length}/${disbTot} Lac</td><td></td><td></td></tr>`:'';
+ document.getElementById('fsTotalBody').innerHTML=document.getElementById('fsFoot').innerHTML;document.getElementById('fsTotalBar').style.display=list.length?'block':'none';[0,300,800].forEach(function(d){setTimeout(function(){var t=document.getElementById('fsTable'),tt=document.getElementById('fsTotalTable');if(t&&tt){tt.style.width=t.offsetWidth+'px';tt.style.minWidth=t.offsetWidth+'px';var hs=document.querySelectorAll('#head th');document.getElementById('fsTotalCols').innerHTML=Array.from(hs).map(function(h){return '<col style="width:'+h.offsetWidth+'px">'}).join('')}},d)});
  let cardList=data.filter(d=>matchStatus(d)&&(!fRO.value||d.ro==fRO.value));let sum=k=>cardList.reduce((s,d)=>s+(+d[k]||0),0);let disbList=cardList.filter(d=>d.disb=='Yes');let disbSum=disbList.reduce((s,d)=>s+(+d.approveAmt||0),0);
  let fmt=(c,a)=>c+'/'+(+a.toFixed(2))+' Lac';let decList=cardList.filter(d=>d.decline=='Yes');let ndList=cardList.filter(d=>+d.approveAmt>0&&d.disb!='Yes');let bizList=cardList.filter(d=>d.spillOver=='Yes'&&+d.approveAmt>0&&d.rocSubmit!='Yes'&&d.disb!='Yes');let opsList=cardList.filter(d=>d.spillOver=='Yes'&&+d.approveAmt>0&&d.disb!='Yes');let crmList=cardList.filter(d=>d.spillOver=='Yes'&&!!d.mis&&!(+d.approveAmt>0)&&d.decline!='Yes');
 let cs=[['all','মোট ফাইল',fmt(cardList.length,sum('applied'))],['offered','Offered',fmt(cardList.filter(d=>+d.offered>0).length,sum('offered'))],['approve','Approved',fmt(cardList.filter(d=>+d.approveAmt>0).length,sum('approveAmt'))],['disb','Disbursement',fmt(disbList.length,disbSum)],['notdisb','Not Disbursement',fmt(ndList.length,ndList.reduce((s,d)=>s+(+d.approveAmt||0),0))],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি'],['decline','Decline',fmt(decList.length,decList.reduce((s,d)=>s+(+d.applied||0),0))],['bizspill','Business Spill Over',fmt(bizList.length,bizList.reduce((s,d)=>s+(+d.approveAmt||0),0))],['crmspill','CRM Spill Over',fmt(crmList.length,crmList.reduce((s,d)=>s+(+d.applied||0),0))],['opsspill','OPS Spill Over',fmt(opsList.length,opsList.reduce((s,d)=>s+(+d.approveAmt||0),0))]];
@@ -2802,7 +2811,7 @@ h('p', {className:'text-[11px] text-[#8B7355] text-center'},'সেভ হলে
 var __root=null;
 function showSection(sec){
  document.getElementById('homeSection').style.display=sec==='home'?'block':'none';
- document.getElementById('fsSection').style.display=sec==='fs'?'block':'none';
+ document.getElementById('fsSection').style.display=sec==='fs'?'flex':'none';
  document.getElementById('collectionSection').style.display=sec==='collection'?'block':'none';
  document.getElementById('profileSection').style.display=sec==='profile'?'block':'none';
  document.getElementById('rmSection').style.display='none';
