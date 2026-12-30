@@ -566,7 +566,7 @@ render();
 <div id="misSheets" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
 <div id="misCount" style="font-size:16px;font-weight:800;color:#1B5E20;background:#E8F5E9;border:1px solid #C8E6C9;border-radius:12px;padding:10px 12px;margin-bottom:10px;text-align:center"></div>
 <input id="misSearch" type="search" placeholder="🔍 Account Name লিখে খুঁজুন" oninput="misSearchChange(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #E8E6DC;border-radius:12px;font-size:14px;font-weight:700;background:#fff;margin-bottom:10px;outline:none">
-<div id="misTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div>
+<div id="misTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div><div id="misParSummary" style="display:none;margin-top:10px;font-size:15px;font-weight:800;color:#dc2626;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:12px;text-align:center"></div>
 </div>
 <script>
 var misWb=null,misSheet='',misSel=-1,misFilter='all',misSearch='';
@@ -671,6 +671,10 @@ function misDraw(){
  var hasHigher=rows.slice(1).some(function(r){return rowType(r)==='higher'});
  var hasX=rows.slice(1).some(function(r){return rowType(r)==='x'});
  var showProj=(hasHigher||hasX)&&nameCol>=0&&projCol!==nameCol+1;
+ var outCol=hdr.findIndex(function(c){return c.indexOf('outstanding')>=0});
+ var instCol=hdr.findIndex(function(c){return c.indexOf('instal')>=0});
+ var _mps=document.getElementById('misParSummary');
+ if(_mps){if(hasX){var _xRows=rows.slice(1).filter(function(r){return rowType(r)==='x'});var _parRows=_xRows.filter(function(r){var k=loanCol>=0?String(r[loanCol]||'').trim():'';var pv=(k in xPar)?xPar[k]:(parCol>=0?String(r[parCol]||'').trim():'No');return /^yes$/i.test(pv)});var _parSum=_parRows.reduce(function(t,r){return t+(outCol>=0?(parseFloat(String(r[outCol]||'').replace(/[^0-9.]/g,''))||0):0)},0);_mps.style.display='block';_mps.textContent='Already Moved To PAR '+_parRows.length+'/'+(_parSum/100000).toFixed(2)+' Lac'}else _mps.style.display='none'}
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
  rows.forEach(function(row,ri){
   var key=ri>0&&loanCol>=0?String(row[loanCol]||'').trim():'';
@@ -700,6 +704,28 @@ function misDraw(){
     else if(key&&rtype==='x'){var xpv=(key in xProj)?xProj[key]:(projCol>=0?String(row[projCol]||'').replace(/[^0-9]/g,''):'');cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;text-align:left;padding:2px 4px;'+(marked?'background:#FFFF00;color:#000;':_riskyRow?'background:#FF0000;color:#000;':'background:#fff;')+'"><input type="text" inputmode="numeric" pattern="[0-9]*" value="'+misEsc(xpv)+'" oninput="xNumOnly(this)" onchange="misXProjEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:72px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none;color:inherit"></td>'}
     else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;'+((marked||_colYellow)?'background:#FFFF00;':_riskyRow?'background:#FF0000;':'background:#fff;')+'"></td>';
    }
+   if(colCol<0&&ci===nameCol){
+    var _vbg=(marked||_colYellow)?'background:#FFFF00;color:#000;':_riskyRow?'background:#FF0000;color:#000;':'background:#fff;';
+    if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#E8F5E9;font-weight:800;position:sticky;top:0">Collection</td>';
+    else if(key&&(rtype==='higher'||rtype==='x')){var vcv=(key in colEdit)?String(colEdit[key]).replace(/[^0-9]/g,''):'';cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;text-align:left;padding:2px 4px;'+_vbg+'"><input type="text" inputmode="numeric" pattern="[0-9]*" '+(rtype==='higher'?'class="mhColInp" ':'')+'value="'+misEsc(vcv)+'" oninput="'+(rtype==='higher'?'misHigherColInput(this)':'xNumOnly(this)')+'" onchange="misColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value,1)" style="width:72px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none;color:inherit"></td>'}
+    else if(key&&rtype==='zero'){var vcv2=(key in colEdit)?colEdit[key]:'';cell+='<td onclick="misToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;cursor:pointer;font-weight:700;min-width:70px;'+_vbg+'">'+(marked?'✓ ':'')+misEsc(vcv2)+'</td>'}
+    else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;'+_vbg+'"></td>';
+    if(hasX){
+     if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;background:#E8F5E9;font-weight:800;position:sticky;top:0;white-space:normal">Collection OK</td>';
+     else if(key&&rtype==='x')cell+='<td onclick="misToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;cursor:pointer;font-weight:800;min-width:36px;background:'+(marked?'#FFFF00':(_riskyRow?'#FF0000':'#fff'))+';color:#000">'+(marked?'✓':'')+'</td>';
+     else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;'+_vbg+'"></td>';
+    }
+    if(showRisky){
+     if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#FECACA;font-weight:800;position:sticky;top:0">Risky</td>';
+     else if(key){var _rk2=!!(d.risky||{})[key]&&!marked;cell+='<td onclick="misToggleRisky(\''+key.replace(/'/g,"\\'")+'\')" style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;cursor:pointer;font-weight:800;min-width:52px;background:'+(_rk2?'#FF0000':(marked?'#FFFF00':'#fff'))+';color:#000">'+(_rk2?'⚠️':'')+'</td>'}
+     else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;'+_vbg+'"></td>';
+    }
+    if(hasX&&parCol<0){
+     if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#E8F5E9;font-weight:800;position:sticky;top:0">Already Moved to PAR</td>';
+     else if(key&&rtype==='x'){var pv5=(key in xPar)?xPar[key]:'No';cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;text-align:left;padding:2px 4px;'+_vbg+'"><select onchange="misXParEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="border:0;background:transparent;font-size:12px;font-weight:800;padding:5px 2px;outline:none;color:inherit"><option'+(pv5==='No'?' selected':'')+'>No</option><option'+(pv5==='Yes'?' selected':'')+'>Yes</option></select></td>'}
+     else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;'+_vbg+'"></td>';
+    }
+   }
    if(hasX&&ci===colCol){
     if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;background:#E8F5E9;font-weight:800;position:sticky;top:0;white-space:normal">Collection OK</td>';
     else if(key&&rtype==='x')cell+='<td onclick="misToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;cursor:pointer;font-weight:800;min-width:36px;background:'+(marked?'#FFFF00':(_riskyRow?'#FF0000':'#fff'))+';color:#000">'+(marked?'✓':'')+'</td>';
@@ -718,13 +744,15 @@ function misDraw(){
    return cell;
   }).join('')+'</tr>';
  });
- if(hasHigher&&rows.length>1){
+ if((hasHigher||hasX)&&rows.length>1){
   var _hpSum=rows.slice(1).filter(function(r){return rowType(r)==='higher'}).reduce(function(t,r){var k=loanCol>=0?String(r[loanCol]||'').trim():'';var v=(k in higherProj)?higherProj[k]:(projCol>=0?r[projCol]:'');return t+(parseInt(String(v||'').replace(/[^0-9]/g,''),10)||0)},0);
   var _hcSum=rows.slice(1).filter(function(r){return rowType(r)==='higher'}).reduce(function(t,r){var k=loanCol>=0?String(r[loanCol]||'').trim():'';var v=(k in colEdit)?colEdit[k]:(colCol>=0?r[colCol]:'');return t+(parseInt(String(v||'').replace(/[^0-9]/g,''),10)||0)},0);
   var _tst='border-top:2px solid #059669;border-right:1px solid #EDE9DF;padding:8px;text-align:left;background:#E8F5E9;font-weight:800;color:#000;';
   html+='<tr>'+rows[0].map(function(c,ci){
-   var tc='<td style="'+_tst+(ci===nameCol?'position:sticky;left:0;z-index:2;box-shadow:2px 0 0 #EDE9DF;width:110px;min-width:110px;max-width:110px;white-space:normal;':'')+'">'+(ci===nameCol?'Total':ci===colCol?'<span id="mColTotal">'+_hcSum.toLocaleString('en-IN')+'</span>':ci===projCol&&projCol===nameCol+1?'<span id="mProjTotal">'+_hpSum.toLocaleString('en-IN')+'</span>':'')+'</td>';
-   if(showProj&&ci===nameCol)tc+='<td style="'+_tst+'"><span id="mProjTotal">'+_hpSum.toLocaleString('en-IN')+'</span></td>';
+   var _xSum=function(c2){return c2<0?0:rows.slice(1).filter(function(r){return rowType(r)==='x'}).reduce(function(t,r){return t+(parseFloat(String(r[c2]||'').replace(/[^0-9.]/g,''))||0)},0)};
+   var tc='<td style="'+_tst+(ci===nameCol?'position:sticky;left:0;z-index:2;box-shadow:2px 0 0 #EDE9DF;width:110px;min-width:110px;max-width:110px;white-space:normal;':'')+'">'+(ci===nameCol?'Total':ci===colCol&&hasHigher?'<span id="mColTotal">'+_hcSum.toLocaleString('en-IN')+'</span>':ci===projCol&&projCol===nameCol+1&&hasHigher?'<span id="mProjTotal">'+_hpSum.toLocaleString('en-IN')+'</span>':hasX&&ci===instCol?(_xSum(instCol)/100000).toFixed(2)+' Lac':hasX&&ci===outCol?(_xSum(outCol)/100000).toFixed(2)+' Lac':'')+'</td>';
+   if(showProj&&ci===nameCol)tc+='<td style="'+_tst+'">'+(hasHigher?'<span id="mProjTotal">'+_hpSum.toLocaleString('en-IN')+'</span>':'')+'</td>';
+   if(colCol<0&&ci===nameCol){tc+='<td style="'+_tst+'">'+(hasHigher?'<span id="mColTotal">'+_hcSum.toLocaleString('en-IN')+'</span>':'')+'</td>';if(hasX)tc+='<td style="'+_tst+'"></td>';if(showRisky)tc+='<td style="'+_tst+'"></td>';if(hasX&&parCol<0)tc+='<td style="'+_tst+'"></td>'}
    if(hasX&&ci===colCol)tc+='<td style="'+_tst+'"></td>';
    if(showRisky&&ci===colCol)tc+='<td style="'+_tst+'"></td>';
    if(hasX&&parCol<0&&ci===colCol)tc+='<td style="'+_tst+'"></td>';
@@ -3249,10 +3277,37 @@ function zeroDraw(){
      else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px"></td>';
     }
    }
+   if(dpdMode==='x'&&ci===nameCol&&projCol!==nameCol+1){
+    if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#E8F5E9;font-weight:800;position:sticky;top:0">Projection</td>';
+    else if(key){var xpv2=(key in xProj)?xProj[key]:(projCol>=0?String(row[projCol]||'').replace(/[^0-9]/g,''):'');cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;text-align:left;padding:2px 4px;'+(marked?'background:#FFFF00;color:#000;':_riskyRow?'background:#FF0000;color:#000;':'background:#fff;')+'"><input type="text" inputmode="numeric" pattern="[0-9]*" value="'+misEsc(xpv2)+'" oninput="xNumOnly(this)" onchange="xProjEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:64px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none;color:inherit"></td>'}
+    else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;background:#fff"></td>';
+   }
    if(dpdMode==='higher'&&ci===nameCol&&projCol!==nameCol+1){
     if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#E8F5E9;font-weight:800;position:sticky;top:0">Projection</td>';
     else if(key){var hpv2=(key in higherProj)?higherProj[key]:(projCol>=0?String(row[projCol]||'').replace(/[^0-9]/g,''):'');cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;text-align:left;padding:2px 4px;'+((marked||_colYellow)?'background:#FFFF00;color:#000;':'background:#fff;')+'"><input type="text" inputmode="numeric" pattern="[0-9]*" value="'+misEsc(hpv2)+'" oninput="xNumOnly(this)" onchange="higherProjEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" class="hProjInp" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none;color:inherit"></td>'}
     else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;background:#fff"></td>';
+   }
+   if(colCol<0&&ci===nameCol){
+    var _vbg2=(marked||_colYellow)?'background:#FFFF00;color:#000;':_riskyRow?'background:#FF0000;color:#000;':'background:#fff;';
+    if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#E8F5E9;font-weight:800;position:sticky;top:0">Collection</td>';
+    else if(key&&(dpdMode==='higher'||dpdMode==='x')){var vcv3=(key in colEdit)?String(colEdit[key]).replace(/[^0-9]/g,''):'';cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;text-align:left;padding:2px 4px;'+_vbg2+'"><input type="text" inputmode="numeric" pattern="[0-9]*" '+(dpdMode==='higher'?'class="hColInp" ':'')+'value="'+misEsc(vcv3)+'" oninput="'+(dpdMode==='higher'?'higherColInput(this)':'xNumOnly(this)')+'" onchange="zeroColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value'+(dpdMode==='higher'?',1':'')+')" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none;color:inherit"></td>'}
+    else if(key&&dpdMode==='zero'){var vcv4=(key in colEdit)?colEdit[key]:'';cell+='<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;cursor:pointer;font-weight:700;min-width:70px;'+_vbg2+'">'+(marked?'✓ ':'')+misEsc(vcv4)+'</td>'}
+    else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;'+_vbg2+'"></td>';
+    if(dpdMode==='x'){
+     if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;background:#E8F5E9;font-weight:800;position:sticky;top:0;white-space:normal">Collection OK</td>';
+     else if(key)cell+='<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;cursor:pointer;font-weight:800;min-width:36px;background:'+(marked?'#FFFF00':(_riskyRow?'#FF0000':'#fff'))+';color:#000">'+(marked?'✓':'')+'</td>';
+     else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;'+_vbg2+'"></td>';
+    }
+    if(dpdMode==='zero'||dpdMode==='x'){
+     if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#FECACA;font-weight:800;position:sticky;top:0">Risky</td>';
+     else if(key){var _rk3=!!(d.risky||{})[key]&&!marked;cell+='<td onclick="zeroToggleRisky(\''+key.replace(/'/g,"\\'")+'\')" style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;cursor:pointer;font-weight:800;min-width:52px;background:'+(_rk3?'#FF0000':(marked?'#FFFF00':'#fff'))+';color:#000">'+(_rk3?'⚠️':'')+'</td>'}
+     else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;'+_vbg2+'"></td>';
+    }
+    if(dpdMode==='x'&&parCol<0){
+     if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#E8F5E9;font-weight:800;position:sticky;top:0">Already Moved to PAR</td>';
+     else if(key){var pv6=(key in xPar)?xPar[key]:'No';cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;text-align:left;padding:2px 4px;'+_vbg2+'"><select onchange="xParEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="border:0;background:transparent;font-size:12px;font-weight:800;padding:5px 2px;outline:none;color:inherit"><option'+(pv6==='No'?' selected':'')+'>No</option><option'+(pv6==='Yes'?' selected':'')+'>Yes</option></select></td>'}
+     else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;'+_vbg2+'"></td>';
+    }
    }
    return cell;
   }).join('')+'</tr>';
@@ -3265,6 +3320,8 @@ function zeroDraw(){
   html+='<tr>'+rows[0].map(function(c,ci){
    var tc='<td style="'+_tst+(ci===nameCol?'position:sticky;left:0;z-index:2;box-shadow:2px 0 0 #EDE9DF;width:110px;min-width:110px;max-width:110px;white-space:normal;':'')+'">'+(ci===nameCol?'Total':dpdMode==='higher'&&ci===colCol?'<span id="hColTotal">'+_hColSum.toLocaleString('en-IN')+'</span>':dpdMode==='higher'&&ci===projCol&&projCol===nameCol+1?'<span id="hProjTotal">'+_hProjSum.toLocaleString('en-IN')+'</span>':dpdMode==='x'&&ci===instCol?(_sum(instCol)/100000).toFixed(2)+' Lac':dpdMode==='x'&&ci===outCol?(_sum(outCol)/100000).toFixed(2)+' Lac':'')+'</td>';
    if(dpdMode==='higher'&&ci===nameCol&&projCol!==nameCol+1)tc+='<td style="'+_tst+'"><span id="hProjTotal">'+_hProjSum.toLocaleString('en-IN')+'</span></td>';
+   if(dpdMode==='x'&&ci===nameCol&&projCol!==nameCol+1)tc+='<td style="'+_tst+'"></td>';
+   if(colCol<0&&ci===nameCol){tc+='<td style="'+_tst+'">'+(dpdMode==='higher'?'<span id="hColTotal">'+_hColSum.toLocaleString('en-IN')+'</span>':'')+'</td>';if(dpdMode==='x')tc+='<td style="'+_tst+'"></td><td style="'+_tst+'"></td>';if(dpdMode==='x'&&parCol<0)tc+='<td style="'+_tst+'"></td>'}
    if(dpdMode==='x'&&ci===colCol){tc+='<td style="'+_tst+'"></td><td style="'+_tst+'"></td>';if(parCol<0)tc+='<td style="'+_tst+'"></td>'}
    return tc;
   }).join('')+'</tr>';
