@@ -101,8 +101,8 @@ img,video,canvas,svg{max-width:100%}
 #fsSection .tbl th{transform:translateZ(0)}
 #fsSection .tbl th.pname,#fsSection .tbl td.pname{transform:translateZ(0);backface-visibility:hidden}
 #fsSection .card{box-shadow:none;border:1px solid #e2e8f0}
-#fsSection .tbl{scroll-padding-bottom:80px}
-#fsSection .tbl table{margin-bottom:80px}
+#fsSection .tbl{scroll-padding-bottom:160px;padding-bottom:120px}
+#fsSection .tbl table{margin-bottom:120px}
 #fsSection .cards{grid-template-columns:repeat(5,1fr)}
 #fsSection .card{grid-column:auto;padding:7px 1px}
 #fsSection .card b{font-size:10.5px;white-space:nowrap}
@@ -249,7 +249,7 @@ function render(){
  let disbTot=+(list.filter(d=>d.disb=='Yes').reduce((a,d)=>a+(+d.approveAmt||0),0)).toFixed(2);
  body.innerHTML=((spill.length?spill.map((d,n)=>rowHtml(d,'',n==0?`<td rowspan="${spill.length}" style="vertical-align:middle;font-weight:800"><span style="font-weight:800;font-size:12px;line-height:1.3">Spill<br>Over</span></td>`:'')).join(''):'')
  +norm.map((d,n)=>rowHtml(d,n+1)).join('')
- +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${list.length}/${tot('applied')} Lac</td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>+d.offered>0).length}/${tot('offered')} Lac</td><td>${list.filter(d=>+d.approveAmt>0).length}/${tot('approveAmt')} Lac</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>d.disb=='Yes').length}/${disbTot} Lac</td><td></td><td></td></tr>`:''))
+ +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${list.length}/${tot('applied')} Lac</td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>+d.offered>0).length}/${tot('offered')} Lac</td><td>${list.filter(d=>+d.approveAmt>0).length}/${tot('approveAmt')} Lac</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>d.disb=='Yes').length}/${disbTot} Lac</td><td></td><td></td></tr><tr><td colspan="21" style="border:0;height:90px;background:#fff"></td></tr>`:''))
  ||'<tr><td colspan="21">কোনো ফাইল নেই</td></tr>';
  let cardList=data.filter(d=>matchStatus(d)&&(!fRO.value||d.ro==fRO.value));let sum=k=>cardList.reduce((s,d)=>s+(+d[k]||0),0);let disbList=cardList.filter(d=>d.disb=='Yes');let disbSum=disbList.reduce((s,d)=>s+(+d.approveAmt||0),0);
  let fmt=(c,a)=>c+'/'+(+a.toFixed(2))+' Lac';let decList=cardList.filter(d=>d.decline=='Yes');let ndList=cardList.filter(d=>+d.approveAmt>0&&d.disb!='Yes');let bizList=cardList.filter(d=>d.spillOver=='Yes'&&+d.approveAmt>0&&d.rocSubmit!='Yes'&&d.disb!='Yes');let opsList=cardList.filter(d=>d.spillOver=='Yes'&&+d.approveAmt>0&&d.disb!='Yes');let crmList=cardList.filter(d=>d.spillOver=='Yes'&&!!d.mis&&!(+d.approveAmt>0)&&d.decline!='Yes');
