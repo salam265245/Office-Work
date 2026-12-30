@@ -3216,7 +3216,7 @@ function zeroDraw(){
   if(ri===0)return true;
   if(!fromSheet&&dpdCol>=0){var v=String(row[dpdCol]==null?'':row[dpdCol]).trim().toUpperCase();var isZ=(v==='0'||v==='0.0'),isX=(v==='X');if(dpdMode==='zero'&&!isZ)return false;if(dpdMode==='higher'&&(isZ||isX))return false;if(dpdMode==='x'&&!isX)return false}
   _dpdRows.push(row);
-  if(zeroOfficer&&!zeroRiskyView){
+  if(zeroOfficer){
    if(officerKeys)return !!officerKeys[String(row[loanCol]||'').trim()];
    var nm=mpsoCol>=0?String(row[mpsoCol]||''):row.join(' ');
    return new RegExp(zeroOfficer,'i').test(nm);
@@ -3225,8 +3225,8 @@ function zeroDraw(){
  });
  var _zk=d.marks||{},_ztot=Math.max(0,rows.length-1),_zdone=rows.slice(1).filter(function(r){return loanCol>=0&&_zk[String(r[loanCol]||'').trim()]}).length;
  var _zc=document.getElementById('zeroCount');_zc.style.display=dpdMode==='zero'?'':'none';_zc.textContent='Collection: মোট '+_ztot+'টা • হয়েছে '+_zdone+'টা • বাকি '+(_ztot-_zdone)+'টা';
- var _xRiskyCount=_dpdRows.filter(function(r){var k=loanCol>=0?String(r[loanCol]||'').trim():'';return k&&(d.risky||{})[k]&&!(d.marks||{})[k]}).length;
- if((dpdMode==='zero'||dpdMode==='x')&&zeroRiskyView){var _rk=d.risky||{},_mk=d.marks||{};rows=[rows[0]].concat(_dpdRows.filter(function(row){var k=loanCol>=0?String(row[loanCol]||'').trim():'';return k&&_rk[k]&&!_mk[k]}))}
+ var _xRiskyCount=rows.slice(1).filter(function(r){var k=loanCol>=0?String(r[loanCol]||'').trim():'';return k&&(d.risky||{})[k]&&!(d.marks||{})[k]}).length;
+ if((dpdMode==='zero'||dpdMode==='x')&&zeroRiskyView){var _rk=d.risky||{},_mk=d.marks||{};rows=[rows[0]].concat(rows.slice(1).filter(function(row){var k=loanCol>=0?String(row[loanCol]||'').trim():'';return k&&_rk[k]&&!_mk[k]}))}
  var _xb=document.getElementById('xRiskyBtn');if(_xb){_xb.style.display=dpdMode==='x'?'block':'none';_xb.textContent='⚠️ Risky Account ('+_xRiskyCount+'টা)';_xb.style.background=zeroRiskyView?'#dc2626':'#FEF2F2';_xb.style.color=zeroRiskyView?'#fff':'#dc2626'}
  var _rb=document.getElementById('zeroRiskyBtn');if(_rb){_rb.style.display=dpdMode==='zero'?'block':'none';_rb.textContent='⚠️ Zero Collection Risky ('+_xRiskyCount+'টা)';_rb.style.background=zeroRiskyView?'#dc2626':'#FEF2F2';_rb.style.color=zeroRiskyView?'#fff':'#dc2626'}
  if(zeroSearch&&nameCol>=0)rows=rows.filter(function(row,ri){return ri===0||String(row[nameCol]||'').toLowerCase().indexOf(zeroSearch)>=0});
