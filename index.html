@@ -3151,6 +3151,7 @@ function zeroDraw(){
  var projCol=hd.findIndex(function(c){return c.indexOf('projection')>=0});
  var parCol=hd.findIndex(function(c){return c.indexOf('already')>=0||c.indexOf('moved to par')>=0});
  var outCol=hd.findIndex(function(c){return c.indexOf('outstanding')>=0});
+ var instCol=hd.findIndex(function(c){return c.indexOf('instal')>=0});
  var xProj=d.xProj||{},xPar=d.xPar||{};
  var _ps=document.getElementById('xParSummary');
  if(_ps){if(dpdMode==='x'){var _parRows=rows.slice(1).filter(function(r){var k=loanCol>=0?String(r[loanCol]||'').trim():'';var pv=(k in xPar)?xPar[k]:(parCol>=0?String(r[parCol]||'').trim():'No');return /^yes$/i.test(pv)});var _parSum=_parRows.reduce(function(t,r){return t+(outCol>=0?(parseFloat(String(r[outCol]||'').replace(/[^0-9.]/g,''))||0):0)},0);_ps.style.display='block';_ps.textContent='Already Moved to PAR: '+_parRows.length+'টা Account • Outstanding: '+(_parSum/100000).toFixed(2)+' Lac'}else _ps.style.display='none'}
@@ -3175,7 +3176,7 @@ function zeroDraw(){
    else if(dpdMode==='x'&&ri>0&&ci===parCol&&key){var pv3=(key in xPar)?xPar[key]:(/^yes$/i.test(String(c||'').trim())?'Yes':'No');cell='<td style="'+st+'padding:2px 4px"><select onchange="xParEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="border:0;background:transparent;font-size:12px;font-weight:800;padding:5px 2px;outline:none;color:inherit"><option'+(pv3==='No'?' selected':'')+'>No</option><option'+(pv3==='Yes'?' selected':'')+'>Yes</option></select></td>'}
    else cell='<td style="'+st+'">'+misEsc(c)+'</td>';
    if(dpdMode==='x'&&ci===colCol){
-    if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;background:#E8F5E9;font-weight:800;position:sticky;top:0">✓</td>';
+    if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;background:#E8F5E9;font-weight:800;position:sticky;top:0;white-space:normal">Collection OK</td>';
     else if(key)cell+='<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;cursor:pointer;font-weight:800;min-width:36px;background:'+(marked?'#FFFF00':(_riskyRow?'#FF0000':'#fff'))+';color:#000">'+(marked?'✓':'')+'</td>';
     else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px"></td>';
    }
@@ -3192,6 +3193,15 @@ function zeroDraw(){
    return cell;
   }).join('')+'</tr>';
  });
+ if(dpdMode==='x'&&rows.length>1){
+  var _sum=function(ci){return ci<0?0:rows.slice(1).reduce(function(t,r){return t+(parseFloat(String(r[ci]||'').replace(/[^0-9.]/g,''))||0)},0)};
+  var _tst='border-top:2px solid #059669;border-right:1px solid #EDE9DF;padding:8px;text-align:left;background:#E8F5E9;font-weight:800;color:#000;';
+  html+='<tr>'+rows[0].map(function(c,ci){
+   var tc='<td style="'+_tst+(ci===nameCol?'position:sticky;left:0;z-index:2;box-shadow:2px 0 0 #EDE9DF;width:110px;min-width:110px;max-width:110px;white-space:normal;':'')+'">'+(ci===nameCol?'Total':ci===instCol?(_sum(instCol)/100000).toFixed(2)+' Lac':ci===outCol?(_sum(outCol)/100000).toFixed(2)+' Lac':'')+'</td>';
+   if(ci===colCol){tc+='<td style="'+_tst+'"></td><td style="'+_tst+'"></td>';if(parCol<0)tc+='<td style="'+_tst+'"></td>'}
+   return tc;
+  }).join('')+'</tr>';
+ }
  var wrap=document.getElementById('zeroTableWrap'),st2=wrap.scrollTop,sl2=wrap.scrollLeft;
  wrap.innerHTML=html+'</table>';wrap.scrollTop=st2;wrap.scrollLeft=sl2;
 }
