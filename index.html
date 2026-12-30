@@ -160,7 +160,7 @@ tick();setInterval(tick,1000);})();
 <button onclick="openFromHome('daily')" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🗓️<br>Daily Routine</button>
 <button onclick="openFromHome('market')" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏪<br>Market Survey</button>
 <button onclick="openEmiCalc()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏦<br>EMI Calculator</button>
-<button onclick="openLifeInsurance()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🛡️<br>Life Insurance</button><button onclick="openProjection()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🎯<br>Projection</button><button onclick="openMis()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📊<br>MIS</button><button onclick="openScore()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏆<br>Score Card</button><button onclick="dpdMode='zero';zeroOfficer='';openZero()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📈<br>Zero DPD</button><button onclick="openHigher()" style="grid-column:1/-1;background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📈<br>Higher DPD Collection</button>
+<button onclick="openLifeInsurance()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🛡️<br>Life Insurance</button><button onclick="openProjection()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🎯<br>Projection</button><button onclick="openMis()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📊<br>MIS</button><button onclick="openScore()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏆<br>Score Card</button><button onclick="dpdMode='zero';zeroOfficer='';openZero()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📈<br>Zero DPD</button><button onclick="openHigher()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📈<br>Higher DPD Collection</button><button onclick="openX()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📈<br>X DPD</button>
 </div></div>
 <div id="collectionSection" style="display:none;max-width:1100px;margin:0 auto;padding:14px">
 <div style="display:flex;gap:8px;flex-wrap:nowrap;align-items:center;margin-bottom:10px"><select id="colMonthSel" onchange="colMonthChange(this.value)" style="flex:1;min-width:0;padding:10px;border:1px solid #E8E6DC;border-radius:12px;font-weight:800;background:#fff"></select><button onclick="colNewMonth()" style="padding:10px 16px;border:0;border-radius:999px;background:#065f46;color:#fff;font-weight:800;white-space:nowrap">🗓️ নতুন মাস</button></div>
@@ -259,7 +259,7 @@ function cardClick(k){cardFilter=(cardFilter==k?'':k);render()}
 let statusFilter='';
 function setStatusFilter(v){statusFilter=v;document.querySelectorAll('[data-status]').forEach(b=>{let on=b.getAttribute('data-status')==v;b.style.background=on?'#059669':'#fff';b.style.color=on?'#fff':'#000'});render()}
 function matchStatus(d){let v=statusFilter;if(v=='approved')return +d.approveAmt>0;if(v=='disb')return d.disb=='Yes';return true}
-function matchCard(d){if(!cardFilter||cardFilter=='all')return true;if(cardFilter=='applied')return +d.applied>0;if(cardFilter=='offered')return +d.offered>0;if(cardFilter=='approve')return +d.approveAmt>0;if(cardFilter=='disb')return d.disb=='Yes';if(cardFilter=='query')return d.crmQuery=='Yes'||d.rocQuery=='Yes';if(cardFilter=='decline')return d.decline=='Yes';if(cardFilter=='notdisb')return +d.approveAmt>0&&d.disb!='Yes';if(cardFilter=='bizspill')return +d.approveAmt>0&&d.rocSubmit!='Yes'&&d.disb!='Yes';if(cardFilter=='crmspill')return !!d.mis&&!(+d.approveAmt>0)&&d.decline!='Yes';if(cardFilter=='opsspill')return +d.approveAmt>0&&d.disb!='Yes';return true}
+function matchCard(d){if(!cardFilter||cardFilter=='all')return true;if(cardFilter=='applied')return +d.applied>0;if(cardFilter=='offered')return +d.offered>0;if(cardFilter=='approve')return +d.approveAmt>0;if(cardFilter=='disb')return d.disb=='Yes';if(cardFilter=='query')return d.crmQuery=='Yes'||d.rocQuery=='Yes';if(cardFilter=='decline')return d.decline=='Yes';if(cardFilter=='notdisb')return +d.approveAmt>0&&d.disb!='Yes';if(cardFilter=='bizspill')return d.spillOver=='Yes'&&+d.approveAmt>0&&d.rocSubmit!='Yes'&&d.disb!='Yes';if(cardFilter=='crmspill')return d.spillOver=='Yes'&&!!d.mis&&!(+d.approveAmt>0)&&d.decline!='Yes';if(cardFilter=='opsspill')return d.spillOver=='Yes'&&+d.approveAmt>0&&d.disb!='Yes';return true}
 const labels={all:'সব ফাইল দেখাচ্ছে',applied:'Applied Amt আছে এমন ফাইল দেখাচ্ছে',offered:'Offered Amt আছে এমন ফাইল দেখাচ্ছে',approve:'Approve হয়েছে এমন ফাইল দেখাচ্ছে',disb:'Disbursement এমন ফাইল দেখাচ্ছে',query:'Query এমন ফাইল দেখাচ্ছে',decline:'Decline এমন ফাইল দেখাচ্ছে',notdisb:'Approved হয়েছে কিন্তু Disbursement হয়নি এমন ফাইল দেখাচ্ছে'};
 function render(){
  let qv='',list=data.map((d,i)=>({...d,i})).filter(d=>matchCard(d)&&matchStatus(d)&&d.name.toLowerCase().includes(qv)&&(!fRO.value||d.ro==fRO.value));
@@ -273,8 +273,8 @@ function render(){
  +(list.length?`<tr class="totalrow"><td>${norm.length}</td><td class="pname">Total</td><td></td><td>${list.length}/${tot('applied')} Lac</td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>+d.offered>0).length}/${tot('offered')} Lac</td><td>${list.filter(d=>+d.approveAmt>0).length}/${tot('approveAmt')} Lac</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${list.filter(d=>d.disb=='Yes').length}/${disbTot} Lac</td><td></td><td></td></tr>`:''))
  ||'<tr><td colspan="21">কোনো ফাইল নেই</td></tr>';
  let cardList=data.filter(d=>matchStatus(d)&&(!fRO.value||d.ro==fRO.value));let sum=k=>cardList.reduce((s,d)=>s+(+d[k]||0),0);let disbList=cardList.filter(d=>d.disb=='Yes');let disbSum=disbList.reduce((s,d)=>s+(+d.approveAmt||0),0);
- let fmt=(c,a)=>c+'/'+(+a.toFixed(2))+' Lac';let decList=cardList.filter(d=>d.decline=='Yes');let ndList=cardList.filter(d=>+d.approveAmt>0&&d.disb!='Yes');let bizList=cardList.filter(d=>+d.approveAmt>0&&d.rocSubmit!='Yes'&&d.disb!='Yes');let crmList=cardList.filter(d=>!!d.mis&&!(+d.approveAmt>0)&&d.decline!='Yes');
-let cs=[['all','মোট ফাইল',fmt(cardList.length,sum('applied'))],['offered','Offered',fmt(cardList.filter(d=>+d.offered>0).length,sum('offered'))],['approve','Approved',fmt(cardList.filter(d=>+d.approveAmt>0).length,sum('approveAmt'))],['disb','Disbursement',fmt(disbList.length,disbSum)],['notdisb','Not Disbursement',fmt(ndList.length,ndList.reduce((s,d)=>s+(+d.approveAmt||0),0))],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি'],['decline','Decline',fmt(decList.length,decList.reduce((s,d)=>s+(+d.applied||0),0))],['bizspill','Business Spill Over',fmt(bizList.length,bizList.reduce((s,d)=>s+(+d.approveAmt||0),0))],['crmspill','CRM Spill Over',fmt(crmList.length,crmList.reduce((s,d)=>s+(+d.applied||0),0))],['opsspill','OPS Spill Over',fmt(ndList.length,ndList.reduce((s,d)=>s+(+d.approveAmt||0),0))]];
+ let fmt=(c,a)=>c+'/'+(+a.toFixed(2))+' Lac';let decList=cardList.filter(d=>d.decline=='Yes');let ndList=cardList.filter(d=>+d.approveAmt>0&&d.disb!='Yes');let bizList=cardList.filter(d=>d.spillOver=='Yes'&&+d.approveAmt>0&&d.rocSubmit!='Yes'&&d.disb!='Yes');let opsList=cardList.filter(d=>d.spillOver=='Yes'&&+d.approveAmt>0&&d.disb!='Yes');let crmList=cardList.filter(d=>d.spillOver=='Yes'&&!!d.mis&&!(+d.approveAmt>0)&&d.decline!='Yes');
+let cs=[['all','মোট ফাইল',fmt(cardList.length,sum('applied'))],['offered','Offered',fmt(cardList.filter(d=>+d.offered>0).length,sum('offered'))],['approve','Approved',fmt(cardList.filter(d=>+d.approveAmt>0).length,sum('approveAmt'))],['disb','Disbursement',fmt(disbList.length,disbSum)],['notdisb','Not Disbursement',fmt(ndList.length,ndList.reduce((s,d)=>s+(+d.approveAmt||0),0))],['query','Query',cardList.filter(d=>d.crmQuery=='Yes'||d.rocQuery=='Yes').length+' টি'],['decline','Decline',fmt(decList.length,decList.reduce((s,d)=>s+(+d.applied||0),0))],['bizspill','Business Spill Over',fmt(bizList.length,bizList.reduce((s,d)=>s+(+d.approveAmt||0),0))],['crmspill','CRM Spill Over',fmt(crmList.length,crmList.reduce((s,d)=>s+(+d.applied||0),0))],['opsspill','OPS Spill Over',fmt(opsList.length,opsList.reduce((s,d)=>s+(+d.approveAmt||0),0))]];
  cards.innerHTML=cs.map(x=>`<div class="card ${cardFilter==x[0]?'active':''}" onclick="cardClick('${x[0]}')"><b>${x[2]}</b><span>${x[1]}</span></div>`).join('');
 }
 function numPrompt(label,cur,cb){
@@ -662,7 +662,7 @@ function misDraw(){
  document.getElementById('misCount').textContent='Collection: মোট '+_tot+'টা • হয়েছে '+_done+'টা • বাকি '+(_tot-_done)+'টা';
  if(misSearch&&nameCol>=0)rows=rows.filter(function(row,ri){return ri===0||String(row[nameCol]||'').toLowerCase().indexOf(misSearch)>=0});
  var marks=d.marks||{},colEdit=d.colEdit||{};
- var showRisky=single?!(misFilter==='higher'||misFilter==='xx'):!/higher|^\s*xx/i.test(misSheet);
+ var showRisky=single?misFilter!=='higher':!/higher/i.test(misSheet);
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
  rows.forEach(function(row,ri){
   var key=ri>0&&loanCol>=0?String(row[loanCol]||'').trim():'';
@@ -3072,9 +3072,9 @@ var zeroOfficer='',zeroWb=null,zeroFileIdx=-1,dpdMode='zero',zeroSearch='',zeroR
 function toggleRiskyView(){zeroRiskyView=!zeroRiskyView;zeroDraw()}
 function zeroToggleRisky(key){var a=misListData();if(!a[zeroFileIdx])return;if((a[zeroFileIdx].marks||{})[key])return;if(!a[zeroFileIdx].risky)a[zeroFileIdx].risky={};if(a[zeroFileIdx].risky[key])delete a[zeroFileIdx].risky[key];else a[zeroFileIdx].risky[key]=1;misSaveList(a);zeroDraw()}
 function zeroSearchChange(v){zeroSearch=String(v||'').trim().toLowerCase();zeroDraw()}
-function openHigher(){dpdMode='higher';zeroOfficer='';openZero()}
+function openHigher(){dpdMode='higher';zeroOfficer='';openZero()} function openX(){dpdMode='x';zeroOfficer='';zeroRiskyView=false;openZero()}
 function openZero(){
- document.getElementById('zeroTitle').textContent=dpdMode==='higher'?'📈 Higher DPD Collection':'📈 Zero DPD';
+ document.getElementById('zeroTitle').textContent=dpdMode==='higher'?'📈 Higher DPD Collection':dpdMode==='x'?'📈 X DPD':'📈 Zero DPD';
  ['homeSection','rmSection','emiSection','lifeSection','fsSection','collectionSection','profileSection','projSection','scoreSection','misSection'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
  document.getElementById('zeroSection').style.display='block';window.scrollTo(0,0);renderZero();
 }
@@ -3099,7 +3099,7 @@ function zeroDraw(){
   var on=zeroOfficer===x[0];
   return '<button onclick="zeroOfficer=\''+x[0]+'\';zeroDraw()" style="padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;border:1px solid '+(on?'#059669':'#E8E6DC')+';background:'+(on?'#059669':'#fff')+';color:'+(on?'#fff':'#000')+'">'+x[1]+'</button>';
  }).join('');
- var wantSheet=dpdMode==='higher'?/^higher/i:/^zero$/i;
+ var wantSheet=dpdMode==='higher'?/^higher/i:dpdMode==='x'?/^x+\s*(dpd)?$/i:/^zero$/i;
  var sheet=zeroWb.SheetNames.find(function(n){return wantSheet.test(n.trim())});
  var rows=null,fromSheet=false;
  if(sheet){rows=XLSX.utils.sheet_to_json(zeroWb.Sheets[sheet],{header:1,raw:false,defval:''});fromSheet=true}
@@ -3132,7 +3132,7 @@ function zeroDraw(){
  }
  rows=rows.filter(function(row,ri){
   if(ri===0)return true;
-  if(!fromSheet&&dpdCol>=0){var v=String(row[dpdCol]==null?'':row[dpdCol]).trim().toUpperCase();var isZ=(v==='0'||v==='0.0'),isX=(v==='X');if(dpdMode==='zero'&&!isZ)return false;if(dpdMode==='higher'&&(isZ||isX))return false}
+  if(!fromSheet&&dpdCol>=0){var v=String(row[dpdCol]==null?'':row[dpdCol]).trim().toUpperCase();var isZ=(v==='0'||v==='0.0'),isX=(v==='X');if(dpdMode==='zero'&&!isZ)return false;if(dpdMode==='higher'&&(isZ||isX))return false;if(dpdMode==='x'&&!isX)return false}
   if(zeroOfficer&&!zeroRiskyView){
    if(officerKeys)return !!officerKeys[String(row[loanCol]||'').trim()];
    var nm=mpsoCol>=0?String(row[mpsoCol]||''):row.join(' ');
@@ -3158,10 +3158,10 @@ function zeroDraw(){
    if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0&&!marked?'background:#fff;':'')+'width:110px;min-width:110px;max-width:110px;white-space:normal;word-break:break-word;line-height:1.35;';
    var cell;
    if(ri>0&&ci===nameCol&&key){cell='<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>'}
-   else if(dpdMode==='higher'&&ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;cell='<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="zeroColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
+   else if((dpdMode==='higher'||dpdMode==='x')&&ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;cell='<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="zeroColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
    else if(dpdMode==='zero'&&ri>0&&ci===colCol&&key){var cv2=(key in colEdit)?colEdit[key]:c;cell='<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:700;min-width:70px">'+misEsc(cv2)+'</td>'}
    else cell='<td style="'+st+'">'+misEsc(c)+'</td>';
-   if(dpdMode==='zero'&&ci===colCol){
+   if((dpdMode==='zero'||dpdMode==='x')&&ci===colCol){
     if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#FECACA;font-weight:800;position:sticky;top:0">Risky</td>';
     else if(key){var _rk=!!(d.risky||{})[key]&&!marked;cell+='<td onclick="zeroToggleRisky(\''+key.replace(/'/g,"\\'")+'\')" style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;cursor:pointer;font-weight:800;min-width:52px;background:'+(_rk?'#FF0000':(marked?'#FFFF00':'#fff'))+';color:#000">'+(_rk?'⚠️':'')+'</td>'}
     else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px"></td>';
@@ -3730,7 +3730,7 @@ function owStartSync(){
  var _score=window.openScore;
  if(_score)window.openScore=function(){track('score');_score();};
  var _zero=window.openZero;
- if(_zero)window.openZero=function(){track(typeof dpdMode!=='undefined'&&dpdMode==='higher'?'higher':'zero');_zero();};
+ if(_zero)window.openZero=function(){track(typeof dpdMode!=='undefined'?dpdMode:'zero');_zero();};
  var _home=window.openFromHome;
  if(_home)window.openFromHome=function(type){track(type);return _home(type);};
  window.addEventListener('scroll',saveSoon,{passive:true});
@@ -3764,7 +3764,7 @@ function owStartSync(){
   applyScroll();
   var wait=(document.fonts&&document.fonts.ready)?Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,500)})]):Promise.resolve();
   var tblWait=Promise.resolve();
-  if(v.sec==='mis'||v.sec==='score'||v.sec==='zero'||v.sec==='higher'){
+  if(v.sec==='mis'||v.sec==='score'||v.sec==='zero'||v.sec==='higher'||v.sec==='x'){
    var wrap=document.getElementById(v.sec==='mis'?'misTableWrap':(v.sec==='score'?'scoreTableWrap':'zeroTableWrap'));
    tblWait=new Promise(function(res){
     var t0=Date.now();
@@ -3790,7 +3790,7 @@ function owStartSync(){
   else if(v.sec==='proj'&&_proj){_proj();done();}
   else if(v.sec==='mis'&&_mis){_mis();done();}
   else if(v.sec==='score'&&_score){_score();done();}
-  else if((v.sec==='zero'||v.sec==='higher')&&_zero){try{dpdMode=v.sec}catch(e){}_zero();done();}
+  else if((v.sec==='zero'||v.sec==='higher'||v.sec==='x')&&_zero){try{dpdMode=v.sec}catch(e){}_zero();done();}
   else if((v.sec==='daily'||v.sec==='market')&&_home){
    var pr=_home(v.sec);
    if(pr&&pr.then)pr.then(done,done);else done();
