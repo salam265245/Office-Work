@@ -3161,20 +3161,19 @@ function openZero(){
 }
 function renderZero(){
  var info=document.getElementById('zeroInfo'),a=misListData();
- if(!a.length){info.textContent='MIS-এ কোনো Excel ফাইল আপলোড করা নেই। আগে MIS-এ Excel আপলোড করুন';document.getElementById('zeroBtns').innerHTML='';document.getElementById('zeroTableWrap').innerHTML='';return}
+ if(!a.length){info.style.display='block';info.textContent='MIS-এ কোনো Excel ফাইল আপলোড করা নেই। আগে MIS-এ Excel আপলোড করুন';document.getElementById('zeroBtns').innerHTML='';document.getElementById('zeroTableWrap').innerHTML='';return}
  zeroFileIdx=a.length-1;var d=a[zeroFileIdx];
- info.innerHTML='📄 '+misEsc(d.name)+' &nbsp;•&nbsp; আপলোড: '+misEsc(d.date);
+ info.style.display='none';info.innerHTML='';
  if(zeroWb&&zeroWb._idx===zeroFileIdx&&zeroWb._name===d.name){zeroDraw();return}
- info.innerHTML+=' &nbsp;•&nbsp; খুলছে...';
  __loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').then(function(){
   var bin=atob(d.data),bytes=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   zeroWb=XLSX.read(bytes,{type:'array'});zeroWb._idx=zeroFileIdx;zeroWb._name=d.name;renderZero();
- }).catch(function(){info.innerHTML='📄 '+misEsc(d.name)+'<br><span style="color:#dc2626">Excel খুলতে প্রথমবার ইন্টারনেট লাগবে, ইন্টারনেট চালু করে আবার ঢুকুন</span>'});
+ }).catch(function(){info.style.display='block';info.innerHTML='<span style="color:#dc2626">Excel খুলতে প্রথমবার ইন্টারনেট লাগবে, ইন্টারনেট চালু করে আবার ঢুকুন</span>'});
 }
 function zeroDraw(){
  var a=misListData(),d=a[zeroFileIdx];if(!d||!zeroWb)return;
- document.getElementById('zeroInfo').innerHTML='📄 '+misEsc(d.name)+' &nbsp;•&nbsp; আপলোড: '+misEsc(d.date);
+ document.getElementById('zeroInfo').style.display='none';
  var offs=[['','সব Officer',1.2],['salam','A. Salam',1.1],['robiul','Robiul',0.85],['bhabotos','Bhabotos',1],['kawsar','Kawsar',0.85]];
  document.getElementById('zeroBtns').innerHTML=offs.map(function(x){
   var on=zeroOfficer===x[0];
