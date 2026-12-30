@@ -160,7 +160,7 @@ tick();setInterval(tick,1000);})();
 <button onclick="openFromHome('daily')" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🗓️<br>Daily Routine</button>
 <button onclick="openFromHome('market')" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏪<br>Market Survey</button>
 <button onclick="openEmiCalc()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏦<br>EMI Calculator</button>
-<button onclick="openLifeInsurance()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🛡️<br>Life Insurance</button><button onclick="openProjection()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🎯<br>Projection</button><button onclick="openMis()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📊<br>MIS</button><button onclick="openScore()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏆<br>Score Card</button><button onclick="dpdMode='zero';zeroOfficer='';openZero()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📈<br>Zero DPD</button><button onclick="openHigher()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📈<br>Higher DPD Collection</button><button onclick="openX()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📈<br>X DPD</button>
+<button onclick="openLifeInsurance()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🛡️<br>Life Insurance</button><button onclick="openProjection()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🎯<br>Projection</button><button onclick="openMis()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📊<br>MIS</button><button onclick="openScore()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">🏆<br>Score Card</button><button onclick="dpdMode='zero';zeroOfficer='';zeroRiskyView=false;openZero()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📈<br>Zero DPD</button><button onclick="openHigher()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📈<br>Higher DPD Collection</button><button onclick="openX()" style="background:#fff;border:1px solid #F3E8D3;border-radius:20px;padding:22px 8px;font-weight:800;font-size:15px">📈<br>X DPD</button>
 </div></div>
 <div id="collectionSection" style="display:none;max-width:1100px;margin:0 auto;padding:14px">
 <div style="display:flex;gap:8px;flex-wrap:nowrap;align-items:center;margin-bottom:10px"><select id="colMonthSel" onchange="colMonthChange(this.value)" style="flex:1;min-width:0;padding:10px;border:1px solid #E8E6DC;border-radius:12px;font-weight:800;background:#fff"></select><button onclick="colNewMonth()" style="padding:10px 16px;border:0;border-radius:999px;background:#065f46;color:#fff;font-weight:800;white-space:nowrap">🗓️ নতুন মাস</button></div>
@@ -3059,20 +3059,20 @@ function renderEmi(){document.getElementById('emiSection').innerHTML=renderEmiCa
 <div id="zeroSection" style="display:none;max-width:1100px;margin:0 auto;padding:14px">
 <div style="display:flex;align-items:center;gap:10px;margin:4px 0 10px">
 <button onclick="showSection('home')" style="background:#E8F5E9;color:#1B5E20;border:1px solid #C8E6C9;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;white-space:nowrap">← Go Back</button>
-<div id="zeroTitle" style="font-weight:800;font-size:17px">📈 Zero DPD</div></div>
+<div id="zeroTitle" style="font-weight:800;font-size:17px;white-space:nowrap">📈 Zero DPD</div><button id="xRiskyBtn" onclick="toggleRiskyView()" style="display:none;margin-left:auto;background:#FEF2F2;color:#dc2626;border:1px solid #FECACA;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;white-space:nowrap">⚠️ Risky Account</button></div>
 <div id="zeroInfo" style="font-size:14px;font-weight:700;color:#8B7355;margin-bottom:10px"></div>
 <button id="zeroRiskyBtn" onclick="toggleRiskyView()" style="display:none;width:100%;padding:12px;border-radius:999px;border:1px solid #FECACA;background:#FEF2F2;color:#dc2626;font-weight:800;font-size:14px;margin-bottom:10px">⚠️ Zero Collection Risky</button>
 <div id="zeroBtns" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
 <div id="zeroCount" style="font-size:16px;font-weight:800;color:#1B5E20;background:#E8F5E9;border:1px solid #C8E6C9;border-radius:12px;padding:10px 12px;margin-bottom:10px;text-align:center"></div>
 <input id="zeroSearch" type="search" placeholder="🔍 Account Name লিখে খুঁজুন" oninput="zeroSearchChange(this.value)" style="width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #E8E6DC;border-radius:12px;font-size:14px;font-weight:700;background:#fff;margin-bottom:10px;outline:none">
-<div id="zeroTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div>
+<div id="zeroTableWrap" style="overflow:auto;max-height:70vh;background:#fff;border:1px solid #E8E6DC;border-radius:14px"></div><div id="xParSummary" style="display:none;margin-top:10px;font-size:15px;font-weight:800;color:#dc2626;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:12px;text-align:center"></div>
 </div>
 <script>
 var zeroOfficer='',zeroWb=null,zeroFileIdx=-1,dpdMode='zero',zeroSearch='',zeroRiskyView=false;
 function toggleRiskyView(){zeroRiskyView=!zeroRiskyView;zeroDraw()}
 function zeroToggleRisky(key){var a=misListData();if(!a[zeroFileIdx])return;if((a[zeroFileIdx].marks||{})[key])return;if(!a[zeroFileIdx].risky)a[zeroFileIdx].risky={};if(a[zeroFileIdx].risky[key])delete a[zeroFileIdx].risky[key];else a[zeroFileIdx].risky[key]=1;misSaveList(a);zeroDraw()}
 function zeroSearchChange(v){zeroSearch=String(v||'').trim().toLowerCase();zeroDraw()}
-function openHigher(){dpdMode='higher';zeroOfficer='';openZero()} function openX(){dpdMode='x';zeroOfficer='';zeroRiskyView=false;openZero()}
+function openHigher(){dpdMode='higher';zeroOfficer='';zeroRiskyView=false;openZero()} function openX(){dpdMode='x';zeroOfficer='';zeroRiskyView=false;openZero()}
 function openZero(){
  document.getElementById('zeroTitle').textContent=dpdMode==='higher'?'📈 Higher DPD Collection':dpdMode==='x'?'📈 X DPD':'📈 Zero DPD';
  ['homeSection','rmSection','emiSection','lifeSection','fsSection','collectionSection','profileSection','projSection','scoreSection','misSection'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none'});
@@ -3142,10 +3142,18 @@ function zeroDraw(){
  });
  var _zk=d.marks||{},_ztot=Math.max(0,rows.length-1),_zdone=rows.slice(1).filter(function(r){return loanCol>=0&&_zk[String(r[loanCol]||'').trim()]}).length;
  var _zc=document.getElementById('zeroCount');_zc.style.display=dpdMode==='zero'?'':'none';_zc.textContent='Collection: মোট '+_ztot+'টা • হয়েছে '+_zdone+'টা • বাকি '+(_ztot-_zdone)+'টা';
- if(dpdMode==='zero'&&zeroRiskyView){var _rk=d.risky||{};rows=rows.filter(function(row,ri){return ri===0||(loanCol>=0&&_rk[String(row[loanCol]||'').trim()])})}
+ var _xRiskyCount=rows.slice(1).filter(function(r){var k=loanCol>=0?String(r[loanCol]||'').trim():'';return k&&(d.risky||{})[k]&&!(d.marks||{})[k]}).length;
+ if((dpdMode==='zero'||dpdMode==='x')&&zeroRiskyView){var _rk=d.risky||{};rows=rows.filter(function(row,ri){return ri===0||(loanCol>=0&&_rk[String(row[loanCol]||'').trim()])})}
+ var _xb=document.getElementById('xRiskyBtn');if(_xb){_xb.style.display=dpdMode==='x'?'block':'none';_xb.textContent='⚠️ Risky Account ('+_xRiskyCount+'টা)';_xb.style.background=zeroRiskyView?'#dc2626':'#FEF2F2';_xb.style.color=zeroRiskyView?'#fff':'#dc2626'}
  var _rb=document.getElementById('zeroRiskyBtn');if(_rb){_rb.style.display=dpdMode==='zero'?'block':'none';_rb.textContent='⚠️ Zero Collection Risky ('+Object.keys(d.risky||{}).length+'টা)';_rb.style.background=zeroRiskyView?'#dc2626':'#FEF2F2';_rb.style.color=zeroRiskyView?'#fff':'#dc2626'}
  if(zeroSearch&&nameCol>=0)rows=rows.filter(function(row,ri){return ri===0||String(row[nameCol]||'').toLowerCase().indexOf(zeroSearch)>=0});
  var marks=d.marks||{},colEdit=d.colEdit||{};
+ var projCol=hd.findIndex(function(c){return c.indexOf('projection')>=0});
+ var parCol=hd.findIndex(function(c){return c.indexOf('already')>=0||c.indexOf('moved to par')>=0});
+ var outCol=hd.findIndex(function(c){return c.indexOf('outstanding')>=0});
+ var xProj=d.xProj||{},xPar=d.xPar||{};
+ var _ps=document.getElementById('xParSummary');
+ if(_ps){if(dpdMode==='x'){var _parRows=rows.slice(1).filter(function(r){var k=loanCol>=0?String(r[loanCol]||'').trim():'';var pv=(k in xPar)?xPar[k]:(parCol>=0?String(r[parCol]||'').trim():'No');return /^yes$/i.test(pv)});var _parSum=_parRows.reduce(function(t,r){return t+(outCol>=0?(parseFloat(String(r[outCol]||'').replace(/[^0-9.]/g,''))||0):0)},0);_ps.style.display='block';_ps.textContent='Already Moved to PAR: '+_parRows.length+'টা Account • Outstanding: '+(_parSum/100000).toFixed(2)+' Lac'}else _ps.style.display='none'}
  var colCol=hd.findIndex(function(c){return c.trim()==='collection'});
  var html='<table style="border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap">';
  rows.forEach(function(row,ri){
@@ -3155,16 +3163,24 @@ function zeroDraw(){
    var st='border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;';
    if(ri===0)st+='background:#E8F5E9;font-weight:800;position:sticky;top:0;';
    else if(marked)st+='background:#FFFF00;';
+   if(dpdMode==='x'&&ri>0&&key){var _pv=(key in xPar)?xPar[key]:(parCol>=0?String(row[parCol]||'').trim():'No');if(/^yes$/i.test(_pv))st+='color:#dc2626;font-weight:800;'}
    if(ci===nameCol)st+='position:sticky;left:0;z-index:'+(ri===0?3:2)+';box-shadow:2px 0 0 #EDE9DF;'+(ri>0&&!marked?'background:#fff;':'')+'width:110px;min-width:110px;max-width:110px;white-space:normal;word-break:break-word;line-height:1.35;';
    var cell;
    if(ri>0&&ci===nameCol&&key){cell='<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:800">'+(marked?'✓ ':'')+misEsc(c)+'</td>'}
-   else if((dpdMode==='higher'||dpdMode==='x')&&ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;cell='<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="zeroColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
-   else if(dpdMode==='zero'&&ri>0&&ci===colCol&&key){var cv2=(key in colEdit)?colEdit[key]:c;cell='<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:700;min-width:70px">'+misEsc(cv2)+'</td>'}
+   else if(dpdMode==='higher'&&ri>0&&ci===colCol&&key){var cv=(key in colEdit)?colEdit[key]:c;cell='<td style="'+st+'padding:2px 4px"><input value="'+misEsc(cv)+'" onchange="zeroColEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:90px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none"></td>'}
+   else if((dpdMode==='zero'||dpdMode==='x')&&ri>0&&ci===colCol&&key){var cv2=(key in colEdit)?colEdit[key]:c;cell='<td onclick="zeroToggleMark(\''+key.replace(/'/g,"\\'")+'\')" style="'+st+'cursor:pointer;font-weight:700;min-width:70px">'+(marked?'✓ ':'')+misEsc(cv2)+'</td>'}
+   else if(dpdMode==='x'&&ri>0&&ci===projCol&&key){var pv2=(key in xProj)?xProj[key]:String(c||'').replace(/[^0-9]/g,'');cell='<td style="'+st+'padding:2px 4px"><input type="text" inputmode="numeric" pattern="[0-9]*" value="'+misEsc(pv2)+'" oninput="xNumOnly(this)" onchange="xProjEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="width:64px;border:0;background:transparent;font-size:12px;font-weight:700;padding:5px 4px;outline:none;color:inherit"></td>'}
+   else if(dpdMode==='x'&&ri>0&&ci===parCol&&key){var pv3=(key in xPar)?xPar[key]:(/^yes$/i.test(String(c||'').trim())?'Yes':'No');cell='<td style="'+st+'padding:2px 4px"><select onchange="xParEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="border:0;background:transparent;font-size:12px;font-weight:800;padding:5px 2px;outline:none;color:inherit"><option'+(pv3==='No'?' selected':'')+'>No</option><option'+(pv3==='Yes'?' selected':'')+'>Yes</option></select></td>'}
    else cell='<td style="'+st+'">'+misEsc(c)+'</td>';
    if((dpdMode==='zero'||dpdMode==='x')&&ci===colCol){
     if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#FECACA;font-weight:800;position:sticky;top:0">Risky</td>';
     else if(key){var _rk=!!(d.risky||{})[key]&&!marked;cell+='<td onclick="zeroToggleRisky(\''+key.replace(/'/g,"\\'")+'\')" style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:center;cursor:pointer;font-weight:800;min-width:52px;background:'+(_rk?'#FF0000':(marked?'#FFFF00':'#fff'))+';color:#000">'+(_rk?'⚠️':'')+'</td>'}
     else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px"></td>';
+    if(dpdMode==='x'&&parCol<0){
+     if(ri===0)cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px;text-align:left;background:#E8F5E9;font-weight:800;position:sticky;top:0">Already Moved to PAR</td>';
+     else if(key){var pv4=(key in xPar)?xPar[key]:'No';cell+='<td style="'+st+'padding:2px 4px"><select onchange="xParEdit(\''+key.replace(/'/g,"\\'")+'\',this.value)" style="border:0;background:transparent;font-size:12px;font-weight:800;padding:5px 2px;outline:none;color:inherit"><option'+(pv4==='No'?' selected':'')+'>No</option><option'+(pv4==='Yes'?' selected':'')+'>Yes</option></select></td>'}
+     else cell+='<td style="border-bottom:1px solid #EDE9DF;border-right:1px solid #EDE9DF;padding:6px 8px"></td>';
+    }
    }
    return cell;
   }).join('')+'</tr>';
@@ -3172,6 +3188,9 @@ function zeroDraw(){
  var wrap=document.getElementById('zeroTableWrap'),st2=wrap.scrollTop,sl2=wrap.scrollLeft;
  wrap.innerHTML=html+'</table>';wrap.scrollTop=st2;wrap.scrollLeft=sl2;
 }
+function xNumOnly(el){el.value=el.value.replace(/[^0-9]/g,'')}
+function xProjEdit(key,val){var a=misListData();if(!a[zeroFileIdx])return;if(!a[zeroFileIdx].xProj)a[zeroFileIdx].xProj={};a[zeroFileIdx].xProj[key]=String(val).replace(/[^0-9]/g,'');misSaveList(a)}
+function xParEdit(key,val){var a=misListData();if(!a[zeroFileIdx])return;if(!a[zeroFileIdx].xPar)a[zeroFileIdx].xPar={};a[zeroFileIdx].xPar[key]=val;misSaveList(a);zeroDraw()}
 function zeroColEdit(key,val){
  var a=misListData();if(!a[zeroFileIdx])return;
  if(!a[zeroFileIdx].colEdit)a[zeroFileIdx].colEdit={};
