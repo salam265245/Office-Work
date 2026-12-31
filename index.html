@@ -3199,11 +3199,26 @@ function zeroDraw(){
    }
   }
  }
+ var allOfficerKeys=null;
+ if(!zeroOfficer&&loanCol>=0){
+  ['salam','robiul','bhabotos','kawsar'].forEach(function(of){
+   var oSheet=zeroWb.SheetNames.find(function(n){return new RegExp(of,'i').test(n)});
+   if(!oSheet)return;
+   var oRows=XLSX.utils.sheet_to_json(zeroWb.Sheets[oSheet],{header:1,raw:false,defval:''});
+   if(!oRows.length)return;
+   var ohd=oRows[0].map(function(c){return String(c).toLowerCase()});
+   var oLoan=ohd.findIndex(function(c){return c.indexOf('loan')>=0&&c.indexOf('a/c')>=0});
+   if(oLoan<0)return;
+   if(!allOfficerKeys)allOfficerKeys={};
+   oRows.slice(1).forEach(function(r){var k=String(r[oLoan]||'').trim();if(k)allOfficerKeys[k]=1});
+  });
+ }
  var _dpdRows=[];
  rows=rows.filter(function(row,ri){
   if(ri===0)return true;
   if(!fromSheet&&dpdCol>=0){var v=String(row[dpdCol]==null?'':row[dpdCol]).trim().toUpperCase();var isZ=(v==='0'||v==='0.0'),isX=(v==='X');if(dpdMode==='zero'&&!isZ)return false;if(dpdMode==='higher'&&(isZ||isX))return false;if(dpdMode==='x'&&!isX)return false}
   _dpdRows.push(row);
+  if(!zeroOfficer&&allOfficerKeys)return !!allOfficerKeys[String(row[loanCol]||'').trim()];
   if(zeroOfficer){
    if(officerKeys)return !!officerKeys[String(row[loanCol]||'').trim()];
    var nm=mpsoCol>=0?String(row[mpsoCol]||''):row.join(' ');
